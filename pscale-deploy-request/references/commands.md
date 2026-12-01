@@ -4,6 +4,18 @@ Create, review, diff, inspect, throttle, revert, and manage deploy requests.
 
 Except for the v0.344.0 captures identified above and sections with their own provenance, help fences below are exact output from the official, checksum-verified PlanetScale CLI v0.324.0 macOS arm64 release binary after normalizing only trailing whitespace.
 
+## Creation auto-apply semantics
+
+The explicit-false creation fix requires **CLI v0.358.0 or later**; it does not raise the minimum for existing deploy-request commands. This is source-backed guidance; the historical help captures below are unchanged.
+
+For effective flag values, `create --disable-auto-apply` now sends JSON `"auto_cutover": false`, `--enable-auto-apply` sends true, and when neither flag is effectively true the field is omitted (server defaults apply). Both true values are rejected. Explicit `--enable-auto-apply=false` alone does **not** request disabled auto-apply: both effective booleans are false and the field is omitted. Before this fix, the non-pointer boolean plus `omitempty` dropped false even with `--disable-auto-apply`, so older creation must not be assumed to establish gated cutover.
+
+Confirm effective `PLANETSCALE_ENABLE_AUTO_APPLY` / `PLANETSCALE_DISABLE_AUTO_APPLY` and user-config `enable-auto-apply` / `disable-auto-apply` without exposing secrets; omission from argv does not guarantee omission from the request. Establish the approved values explicitly and do not inherit an unapproved automatic cutover. Creation remains an authorized write, not a dry run. Inspect the exact organization's database, source/destination branch and approved cutover intent; after creation, read back the returned request with `deploy-request show <database> <number> --org <org> --format json` and inspect `deployment.auto_cutover` before proceeding.
+
+Read-back has a zero-value limitation: `Deployment.AutoCutover` is a plain `bool` without `omitempty`, and JSON show re-marshals that decoded model. If the API omits or nulls `auto_cutover` within a deployment object, the CLI still emits false. Thus false is consistent with, but not proof of, server-side disabled auto-apply. For intended gated cutover, true is a definite mismatch; corroborate false in the exact request's dashboard before deployment. For intended automatic cutover, require true. An absent/null deployment does not verify either setting. Stop if intent differs, evidence is ambiguous, or required dashboard corroboration is unavailable; do not deploy, apply, or replay creation automatically. Manual apply and changes to existing requests require their own approval. Human show output does not include auto-cutover. This fix changes creation serialization, not the existing update endpoints or aggressive-cutover/auto-delete behavior.
+
+Immutable source: [show JSON model](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/deployrequest/dr.go), [create flag handling](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/deployrequest/create.go), [pointer request field and deployment model](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/planetscale/deploy_requests.go), [serialization regression](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/planetscale/deploy_requests_test.go), [effective flag initialization](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/root.go).
+
 ## pscale deploy-request
 
 ```text
