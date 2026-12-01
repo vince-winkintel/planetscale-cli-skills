@@ -1,5 +1,7 @@
 # `pscale insights` command reference
 
+Unless a section says otherwise, help fences below are exact output from the official, checksum-verified PlanetScale CLI v0.324.0 macOS arm64 release binary after normalizing only trailing whitespace.
+
 ## Human-output Insights Agent suggestions
 
 The following behavior requires **CLI v0.358.0 or later** and is backed by immutable source, not newly captured binary help. Existing query/recommendation command minima are unchanged. Tips appear only in human output when the organization lookup succeeds and `allow_insights_agent` is true; JSON and CSV receive no tip. A failed eligibility lookup silently suppresses the suggestion, so absence does not establish that no actionable finding exists. The tip only prints a proposed run command; it does not start work.
@@ -18,8 +20,6 @@ Query/anomaly tips use the requested branch. Database-level recommendation tips 
 Tips no longer mention billing, but creation still requires explicit approval for potential cost and connected-repository writes. Do not automatically follow a tip, accept a prompt, or retry with `--force`. See the self-contained [run creation confirmation contract](agent-commands.md#run-creation-confirmation) for human-TTY/default-No behavior, effective flags, and read-back.
 
 Immutable source: [tip gating and quoting](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/agent_tip.go), [queries](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/queries.go), [summary](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/query_summary.go), [anomaly list and ranking](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/anomalies.go), [anomaly detail](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/anomalies_show.go), [recommendation list](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/recommendations.go), [recommendation detail](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/recommendation_show.go), [organization eligibility field](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/planetscale/organizations.go).
-
-Unless a section says otherwise, help fences below are exact output from the official, checksum-verified PlanetScale CLI v0.324.0 macOS arm64 release binary after normalizing only trailing whitespace.
 
 ## `pscale insights`
 

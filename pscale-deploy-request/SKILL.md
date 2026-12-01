@@ -68,36 +68,42 @@ pscale deploy-request close <database> <number> --org <org>
 pscale deploy-request revert <database> <number> --org <org>
 ```
 
-Creation with `--disable-auto-apply` requires **CLI v0.358.0 or later** to reliably send explicit `auto_cutover: false`. When neither auto-apply flag is effectively true, the field is omitted, leaving server defaults; `--enable-auto-apply=false` alone is not a disable request. Confirm effective environment/user-config values and the approved cutover intent, then read back `deployment.auto_cutover` with JSON show on the exact request before any deployment; an absent/null deployment does not verify the setting. Stop on mismatch or ambiguity. See the self-contained [creation contract and immutable source](references/commands.md#creation-auto-apply-semantics).
+Creation with `--disable-auto-apply` requires **CLI v0.358.0 or later** to reliably send explicit `auto_cutover: false`. When neither auto-apply flag is effectively true, the field is omitted, leaving server defaults; `--enable-auto-apply=false` alone is not a disable request. Confirm effective environment/user-config values and the approved cutover intent, then read back `deployment.auto_cutover` with JSON show on the exact request before any deployment. The CLI re-marshals a plain boolean: false is consistent with disabled auto-apply but cannot distinguish server false from an omitted/null field; an absent/null deployment is also unverified. For intended gated cutover, true is a definite mismatch; corroborate false in the exact request's dashboard before proceeding. For intended automatic cutover, require true. Stop on mismatch or ambiguity; do not deploy when required corroboration is unavailable. See the self-contained [creation contract and immutable source](references/commands.md#creation-auto-apply-semantics).
 
 ## Workflows
 
 ### Complete Schema Migration (Recommended)
 
-This is the safest way to deploy schema changes to production:
+Confirm the exact organization, source/destination branches, effective settings, recovery path, reviews, capacity, and production-change approval first. This example uses **explicitly approved automatic cutover into main**; it is not an unattended script. If gated cutover is intended instead, use the creation contract above (`--enable-auto-apply=false --disable-auto-apply=true` on CLI v0.358.0+), corroborate the disabled setting in the dashboard, and obtain separate approval for manual `deploy-request apply` when ready.
 
 ```bash
 # 1. Create development branch
-pscale branch create my-database feature-schema-v2 --from main
+pscale branch create my-database feature-schema-v2 --from main --org <org>
 
 # 2. Make schema changes
-pscale shell my-database feature-schema-v2
+pscale shell my-database feature-schema-v2 --org <org>
 # ... execute ALTER TABLE, etc.
 
 # 3. Review changes locally
-pscale branch diff my-database feature-schema-v2
+pscale branch diff my-database feature-schema-v2 --org <org>
 
-# 4. Create deploy request
-pscale deploy-request create my-database feature-schema-v2
+# 4. Create with the approved automatic cutover intent, overriding inherited booleans
+pscale deploy-request create my-database feature-schema-v2 --into main --org <org> \
+  --enable-auto-apply=true --disable-auto-apply=false --format json
 
-# 5. Review deploy request diff
-pscale deploy-request diff my-database 1
+# 5. Use the actual number returned by create; review the deploy request diff
+pscale deploy-request diff my-database <number> --org <org>
 
-# 6. Deploy to production
-pscale deploy-request deploy my-database 1
+# 6. Read back the exact request BEFORE deployment: require deployment.auto_cutover=true
+# Stop if identity/branches differ, the value is false, or deployment is absent/null
+pscale deploy-request show my-database <number> --org <org> --format json
 
-# 7. Verify deployment
-pscale deploy-request show my-database 1
+# 7. Deploy only after the read-back and readiness/approval gates pass
+pscale deploy-request deploy my-database <number> --org <org>
+
+# 8. Monitor to completion and verify application health; a started request is not completion
+pscale deploy-request show my-database <number> --org <org> --format json
+pscale deploy-request operations my-database <number> --org <org> --format json
 ```
 
 ### Select serial or parallel deployment
@@ -303,7 +309,10 @@ pscale deploy-request show <database> <number>
 # View schema diff
 pscale deploy-request diff <database> <number>
 
-# Deploy if approved
+# Verify exact request and approved cutover intent under the creation contract above
+pscale deploy-request show <database> <number> --org <org> --format json
+
+# Deploy only if read-back, readiness, and approval gates pass
 pscale deploy-request deploy <database> <number>
 ```
 
@@ -464,13 +473,16 @@ pscale shell my-database <branch-name> < schema.sql
 # 4. Create deploy request
 pscale deploy-request create my-database <branch-name>
 
-# 5. Deploy
+# 5. Verify exact request and approved cutover intent under the creation contract above
+pscale deploy-request show my-database <number> --org <org> --format json
+
+# 6. Deploy only if read-back, readiness, and approval gates pass
 pscale deploy-request deploy my-database <number>
 
-# 6. Pull schema back to Drizzle
+# 7. After verified deployment completion, pull schema back to Drizzle
 pnpm drizzle-kit introspect
 
-# 7. Review and apply generated schema
+# 8. Review and apply generated schema
 ```
 
 ## References
