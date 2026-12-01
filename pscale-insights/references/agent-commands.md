@@ -2,7 +2,7 @@
 
 ## Compatibility and source
 
-Except for feedback (v0.356.0), the `insights agent` family and the original output contracts below require **PlanetScale CLI v0.354.0 or later**. This does not raise the minimum for existing Insights query/recommendation commands. Check installed help and organization feature availability; do not invent substitute raw APIs or enable the feature after a refusal.
+Except for feedback (v0.356.0) and creation confirmation/force (v0.358.0), the `insights agent` family and the original output contracts below require **PlanetScale CLI v0.354.0 or later**. This does not raise the minimum for existing Insights query/recommendation commands. Check installed help and organization feature availability; do not invent substitute raw APIs or enable the feature after a refusal.
 
 Immutable source: [agent parent and number validation](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent.go), [run list and filters](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent_runs.go), [create](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent_run_create.go), [show](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent_run_show.go), [cancel](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent_run_cancel.go), [schedules](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent_schedules.go), [schedule update (final one-row output)](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent_schedule_update.go), [JSON models and requests](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/planetscale/insights_agent.go), [pagination](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/planetscale/client.go), [fingerprint/keyspace filters](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/planetscale/insights_tags.go). These behavior statements come from source, not live service execution.
 
@@ -14,7 +14,7 @@ All operations target the explicit `--org`, database, and branch. Runs and sched
 | --- | --- | --- |
 | `runs <database> <branch>` | Newest first. `--fingerprint` string, optional `--keyspace` string, `--schema-recommendation` integer, `--page` integer, `--per-page` integer (25 by default). | Read-only inventory. |
 | `runs show <database> <branch> <number>` | Positive integer run number, not the opaque run `id`. No operation-specific flags. | Read-only details. |
-| `runs create <database> <branch>` | One target mode: repeated/comma-separated `--fingerprint` strings plus one shared `--keyspace`, or repeated/comma-separated `--schema-recommendation` integers. Up to five targets. | Explicit approval for exact branch, targets, connected repository changes and potentially billable work. No confirmation, force, or dry-run option. |
+| `runs create <database> <branch>` | One target mode: repeated/comma-separated `--fingerprint` strings plus one shared `--keyspace`, or repeated/comma-separated `--schema-recommendation` integers. Up to five targets. | Explicit approval for exact branch, targets, connected repository changes and potentially billable work. Human TTY confirmation defaults to No from v0.358.0; see the confirmation contract below. No dry-run option. |
 | `runs cancel <database> <branch> <number>` | Positive run number; optional `--force` skips confirmation (false by default). Pending/running runs. | Fresh show, explicit cancellation approval, separate force approval for headless use, then read back. Does not promise rollback of repository changes. |
 | `schedules <database> <branch>` | No operation-specific flags or pagination options. | Read-only inventory. |
 | `schedules update <database> <branch> <run-type>` | `slow_query` or `schema_recommendation`; at least one setting below. | Explicit approval for exact schedule, ongoing cost and repository impact; read back with `schedules`. |
@@ -34,6 +34,18 @@ Schedule settings:
 The boolean parsing follows [pflag v1.1.0 boolean defaults](https://github.com/spf13/pflag/blob/v1.1.0/bool.go#L66-L70) and [long-flag parsing](https://github.com/spf13/pflag/blob/v1.1.0/flag.go#L1102-L1112). The pinned CLI uses [minimum-only required arguments](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmdutil/cmdutil.go#L127-L143) and reads only the first three positionals in [schedule update](https://github.com/planetscale/cli/blob/48817e75a58151e931cf7dfc792f919c837858b5/internal/cmd/insights/agent_schedule_update.go#L37-L51).
 
 Only changed settings are sent as pointer fields; omission preserves existing values, including when flag help shows a false/zero default. Update creates or changes the run-type schedule. Do not infer server-side new-schedule defaults from Go flag defaults. At least one of the six settings is required; value/range/time-zone validity is left to the service beyond CLI type parsing. Confirm the whole intended schedule and read back `enabled`, recurrence, local time/time zone and `next_run_at`. Scheduled slow-query runs use queries recorded over the last 24 hours; schema-recommendation runs use the branch's open recommendations. No targets means the run is skipped. Disabling future scheduling does not cancel an active run.
+
+## Run creation confirmation
+
+The confirmation and `--force` option require **CLI v0.358.0 or later**; the original run/schedule commands remain available from v0.354.0 and feedback from v0.356.0. This section is source-backed, not a new binary-help capture.
+
+With effective `force=false`, creation checks confirmation before constructing the API client or submitting a run. Only human output with a TTY can prompt. JSON/CSV or a non-TTY returns an error without creating a run. The final prompt is “Start an Insights Agent run? The agent may open a pull request.” and defaults to **No**. Declining returns an error; a terminal interrupt exits zero without starting the run, so zero exit status alone is not proof of creation. There is no dry-run option.
+
+`--force` defaults to false and bypasses this prompt; its existence and the refusal's override hint do not authorize bypassing confirmation. Stop on a refusal rather than automatically adding it. Confirm effective nonsecret settings before any approved creation: environment `PLANETSCALE_FORCE` or user-config `force` can supply true even when the flag is omitted. Use explicit `--force=false --format human` to retain the prompt, and verify the exact effective organization, database, branch and selectors without dumping configuration or credentials. Review inherited fingerprint/keyspace/schema-recommendation settings as well as argv. An explicitly empty keyspace is represented as `--keyspace ''`; it supplies an empty argument, whereas omitting the argument can consume the next flag or fail parsing. Preserve the returned keyspace rather than inventing a database-name substitute.
+
+The final tip and confirmation omit billing wording. This does **not** establish that runs are free: creation remains potentially billable and may write to the connected repository. Obtain explicit approval for the exact targets, repository effects and cost before starting; neither a diagnostic request nor a printed tip grants that approval. Read back the returned run number and inspect its state and pull request before reporting results. Do not automatically retry an ambiguous creation.
+
+Immutable source: [final create/confirmation](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/agent_run_create.go), [empty-keyspace quoting and tip](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/insights/agent_tip.go), [effective flag configuration](https://github.com/planetscale/cli/blob/ce3ae30f27d569c9fb15aadee75abfc82e550a8b/internal/cmd/root.go). Historical help below remains attributed to its original binary and predates this confirmation.
 
 ## JSON, human, and CSV output
 
@@ -148,6 +160,8 @@ Agents: run "pscale --skill" to print the installable agent skill, "pscale agent
 ```
 
 ## pscale insights agent runs create --help
+
+Historical v0.354.0 capture: this fence predates the v0.358.0 confirmation and `--force` option; use the source-backed [confirmation contract](#run-creation-confirmation) above for those semantics. No v0.358.0 binary-help equality is claimed.
 
 ```text
 Start an Insights Agent run on a branch. The database needs a connected

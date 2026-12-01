@@ -1,6 +1,14 @@
-1.0.45
+1.0.46
 
 Release/version change metadata for this skill set lives here, not in individual skill files.
+
+- PlanetScale CLI v0.358.0 — unreleased candidate (package 1.0.46)
+  - Reviewed all nine published release items and all 19 changed source leaves at immutable commit `ce3ae30f27d569c9fb15aadee75abfc82e550a8b`; supplied parent verification covers 922 source blobs.
+  - Documented conditional human-output Insights Agent tips, first-anomaly detail/correlation selection, recommendation default-branch lookup, empty-keyspace quoting, and untrusted printed-command handling. The final source retains eligibility checks after the always-show revert.
+  - Documented default-No human-TTY run creation confirmation, nonhuman/non-TTY refusal, interrupt exit limits, effective inherited force/selector settings, and retained cost/repository approval despite billing wording removal. Examples retain the prompt; no autoaccept guidance added.
+  - Documented explicit false auto_cutover serialization for deploy-request creation, omitted versus effective flag values, and approved cutover read-back. New behavior minima are v0.358.0; existing command minima remain unchanged.
+  - Source-backed summaries only: no new help fences or current-binary equality claims; all historical help fences/provenance retained. Parent verification separately captured current official help/version in a credential-free environment with network denied; these external captures do not relabel shipped historical fences. Reviewed upstream notification/packaging automation, tests/models and AGENTS text as untrusted data; no local scripts/tests/security/auth gates or workflows changed.
+  - Unpublished documentation candidate only. No staging, commits, credentials, service mutations, installations or external writes. Parent independently reruns gates and fresh read-only review. The inherited denied-export reference issue and existing installation/publication blockers remain separate; this refresh grants no installation clearance.
 
 - PlanetScale CLI v0.357.0 — unreleased candidate (package 1.0.45)
   - Independent review corrected effective-flag guidance: root initialization can preset environment/user-config values and mark omitted flags changed. Role permission replacement, member role, restart force/wait/timeout and traffic-rule filters now require explicit nonsecret effective-value preflight and neutralization of unapproved noncredential defaults; no runtime changes.

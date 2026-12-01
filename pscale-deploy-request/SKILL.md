@@ -68,6 +68,8 @@ pscale deploy-request close <database> <number> --org <org>
 pscale deploy-request revert <database> <number> --org <org>
 ```
 
+Creation with `--disable-auto-apply` requires **CLI v0.358.0 or later** to reliably send explicit `auto_cutover: false`. When neither auto-apply flag is effectively true, the field is omitted, leaving server defaults; `--enable-auto-apply=false` alone is not a disable request. Confirm effective environment/user-config values and the approved cutover intent, then read back `deployment.auto_cutover` with JSON show on the exact request before any deployment; an absent/null deployment does not verify the setting. Stop on mismatch or ambiguity. See the self-contained [creation contract and immutable source](references/commands.md#creation-auto-apply-semantics).
+
 ## Workflows
 
 ### Complete Schema Migration (Recommended)
