@@ -88,6 +88,10 @@ pscale database dump <database> <branch> \
 
 ## Workflows
 
+### Creation keys and two-admin deletion policy
+
+Read the [current creation and deletion contract](references/commands.md#current-database-creation-and-deletion-policy) before using the v0.359.0 database deletion-policy flag or hidden creation-only `--encryption-key-id`. The policy requires approval from two admins; updating it neither obtains those approvals nor authorizes deletion. Inspect organization policy too, preserve explicit exact-target approval and read-back, and never disable protection or add force to bypass refusal. Encryption requires approved Postgres/AWS key identity, trust, eligibility and creation cost; no key or trust changes are implied.
+
 ### Database Creation
 
 ```bash
@@ -198,14 +202,14 @@ The command rejects PostgreSQL databases. Enabling it can shorten cutover waits 
 
 ### PostgreSQL IP restrictions
 
-IP restrictions apply at the database level across all branches. List and inspect existing entries first, use IPv4 CIDRs (a single address is `/32`), and omit `--schema` or `--role` to apply the rule to all schemas or roles.
+IP restrictions apply at the database level across all branches. List and inspect existing entries first, use IPv4 CIDRs (a single address is `/32`), and omit `--schema` or `--role` to apply the rule to all logical databases or roles. `--schema` means the PostgreSQL connection database, not a SQL schema. With no rules all connections are allowed; otherwise at least one complete rule must match IP, role and logical database. Rules include future branches and cannot target one branch. See the [current allowlist contract](references/commands.md#current-postgresql-ip-restriction-semantics).
 
 ```bash
 pscale database ip-restriction list <database> --org <org> --format json
 
 pscale database ip-restriction create <database> --org <org> \
   --cidrs 203.0.113.10/32,198.51.100.0/24 \
-  --schema public --role app_reader \
+  --schema app_db --role app_reader \
   --description "approved application networks"
 
 pscale database ip-restriction show <database> <entry-id> --org <org> --format json
@@ -213,7 +217,7 @@ pscale database ip-restriction update <database> <entry-id> --org <org> \
   --cidrs 203.0.113.10/32
 ```
 
-On update, only supplied flags change; an empty description clears it, while empty schema/role broadens the entry to all schemas/roles. Before `delete`, verify the entry ID and replacement access path, obtain approval, avoid `--force` unless explicitly authorized, and list the rules again afterward. Removing or narrowing the wrong rule can block database access; broadening one can expose it.
+On update, only supplied flags change; an empty description clears it, while empty schema/role broadens the entry to all logical databases/roles. Before `delete`, verify the entry ID and replacement access path, obtain approval, avoid `--force` unless explicitly authorized, and list the rules again afterward. Removing or narrowing a nonfinal rule can block database access; broadening one can expose it. Deleting the last rule allows all IPs on all branches and needs explicit approval for that widening.
 
 ### Dump from a Vitess read-only region
 

@@ -7,6 +7,10 @@ description: Manage PlanetScale CLI authentication including login/logout, check
 
 Manage authentication for the PlanetScale CLI.
 
+## Expiration warning
+
+CLI v0.359.0 says service tokens need an expiration date; the existing warning triggers and TTL serialization remain unchanged. Follow the [current warning contract](references/commands.md#current-expiration-warning) and retain approved positive lifetimes, secret-delivery and read-back gates.
+
 ## Common Commands
 
 ```bash

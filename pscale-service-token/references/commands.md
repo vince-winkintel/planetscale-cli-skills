@@ -1,5 +1,9 @@
 # Service-token commands
 
+## Current expiration warning
+
+CLI v0.359.0 changes the warning to “Service tokens need an expiration date. Pass --ttl with a number of seconds.” This is a wording change to the v0.356.0 warning, not new local enforcement or proof of server acceptance. Create/duplicate with effective zero/omitted TTL and update with effective `never` still warn; omitted update TTL preserves expiry without this warning. Keep an approved positive lifetime, secret-safe delivery and exact-token expiry/access read-back. Never drop TTL or clear expiry to bypass rejection. [Immutable warning source](https://github.com/planetscale/cli/blob/6584f46570b419dfadf57e20ffcdf0293615a89a/internal/cmd/token/create.go).
+
 ## Compatibility and behavior
 
 `service-token duplicate` and `service-token update` require **PlanetScale CLI v0.353.0 or later**. The `--cidrs` flags on create/update, CIDR output fields, and duplicate's `--ttl` require **PlanetScale CLI v0.355.0 or later**. These newer minima do not apply to existing create TTL, duplicate without TTL, or update name/TTL. Check installed help before planning an operation; do not substitute deletion/recreation or silently drop restrictions on an older CLI.
@@ -8,7 +12,7 @@ Source: [create](https://github.com/planetscale/cli/blob/00631d2b78af4f51767815c
 
 ## Expiry transition
 
-**CLI v0.356.0** adds a warning, not local mandatory-TTL validation. Create and duplicate with effective TTL 0 (including omission) still omit the request field and warn on stderr: `Service tokens will soon require an expiration. Pass --ttl with a number of seconds.` Update warns only when an effectively supplied TTL parses as `never`, then still sends JSON null. Omitted update TTL remains unchanged without this warning; integer zero/negative values are still forwarded. Do not reinterpret a warning as rejection, successful creation, or guaranteed server acceptance.
+**CLI v0.356.0** introduced the warning; **v0.359.0** updates its wording without adding local mandatory-TTL validation. Create and duplicate with effective TTL 0 (including omission) still omit the request field and warn on stderr: `Service tokens need an expiration date. Pass --ttl with a number of seconds.` Update warns only when an effectively supplied TTL parses as `never`, then still sends JSON null. Omitted update TTL remains unchanged without this warning; integer zero/negative values are still forwarded. Do not reinterpret a warning as rejection, successful creation, or guaranteed server acceptance.
 
 The upstream change describes server enforcement for create/duplicate when `require_service_token_ttl` is enabled. Do not assume that flag's current organization state, a rollout date, or that update-to-never will be accepted. Prepare a positive explicitly approved lifetime and verify `expires_at` with exact-token `show`, plus CIDRs and `show-access` grants and dependent automation health. Existing expiry extension/removal, secret delivery, and complete-scope authorization gates still apply. Never omit TTL or clear expiry to bypass policy; reconcile ambiguous outcomes without retrying writes. The compatibility minima for existing create TTL, v0.353.0 duplicate/update, and v0.355.0 create/update `--cidrs`, CIDR output and duplicate `--ttl` remain unchanged.
 
