@@ -14,6 +14,15 @@ JSON success is `result: "member removed"` with `org` and the resolved `user` ID
 
 Immutable source: [self resolver](https://github.com/planetscale/cli/blob/431a54b0fa6360d34d2e7f765d58296782b3cb39/internal/cmd/org/member.go), [remove flags, confirmation and output](https://github.com/planetscale/cli/blob/431a54b0fa6360d34d2e7f765d58296782b3cb39/internal/cmd/org/member_remove.go), [current-user endpoint](https://github.com/planetscale/cli/blob/431a54b0fa6360d34d2e7f765d58296782b3cb39/internal/planetscale/users.go), [self-removal fixture](https://github.com/planetscale/cli/blob/431a54b0fa6360d34d2e7f765d58296782b3cb39/internal/cmd/org/member_test.go). Existing help below retains its stated immutable historical provenance; this summary is source-backed, not a new binary capture.
 
+## Two-admin database deletion policy
+
+**CLI v0.359.0** adds `org update --multiple-admins-required-for-database-deletion=true|false --org <org>`. True requires approval from **two admins** to delete any database in the organization. This command only changes organization policy; it neither collects approvals nor deletes databases. It is separate from the per-database `database update --multiple-admins-required-for-deletion` flag. Do not infer precedence or exemptions from client flag acceptance, and do not assume `--force` bypasses policy.
+
+Inspect `org show --org <org> --format json`, approve the exact organization and value, then read back `multiple_admins_required_for_database_deletion`; update output also exposes that field. Explicit false is sent; true omission preserves it. Check nonsecret `PLANETSCALE_MULTIPLE_ADMINS_REQUIRED_FOR_DATABASE_DELETION` and matching user-config defaults plus other update settings: root presetting marks inherited flags changed. Use explicit values and neutralize unapproved defaults deliberately. Disabling the policy requires separate protection-removal approval and dependency/recovery review; authorization to delete one database is not permission to relax organization-wide policy. A refusal requires investigation, never automatic policy weakening.
+
+Source-backed contract: [organization update](https://github.com/planetscale/cli/blob/6584f46570b419dfadf57e20ffcdf0293615a89a/internal/cmd/org/update.go), [request serialization/model](https://github.com/planetscale/cli/blob/6584f46570b419dfadf57e20ffcdf0293615a89a/internal/planetscale/organizations.go), [effective defaults](https://github.com/planetscale/cli/blob/6584f46570b419dfadf57e20ffcdf0293615a89a/internal/cmd/root.go). Existing command minima remain unchanged. Older help below stays historical; [complete current help](current-help.md) captures the new flag.
+
+
 ## pscale org
 
 Complete help from the official checksum-verified CLI v0.357.0 macOS arm64 binary; only trailing horizontal terminal padding removed.

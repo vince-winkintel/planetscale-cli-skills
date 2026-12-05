@@ -191,7 +191,7 @@ Agents: run "pscale --skill" to print the installable agent skill, "pscale agent
 
 ## Compatibility
 
-The hidden, feature-gated `dedicated-read-replica detach` command requires CLI v0.349.0 or later and API availability. Existing parent/list/show/create/update/delete captures remain unchanged with their original v0.343.0 attribution; the parent intentionally does not list detach.
+The `dedicated-read-replica detach` command requires CLI v0.349.0 or later and API availability; **v0.359.0 makes it visible in parent help**. Visibility does not establish eligibility. [Source](https://github.com/planetscale/cli/blob/6584f46570b419dfadf57e20ffcdf0293615a89a/internal/cmd/dedicatedreadreplica/detach.go) and [current complete help](current-help.md). Existing parent/list/show/create/update/delete captures remain unchanged with their original v0.343.0 attribution; that historical parent omits detach. The v0.349.0 detach capture below is also unchanged. Irreversibility, readiness, attached-PgBouncer dependency checks, exact-target approval and health verification still apply; force only suppresses confirmation.
 
 ## pscale dedicated-read-replica detach
 

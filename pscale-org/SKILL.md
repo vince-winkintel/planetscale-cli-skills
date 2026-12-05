@@ -52,6 +52,10 @@ pscale org team create --org <org> --name <name> --description <description> --f
 pscale org team member add <team-id> <email-or-user-id> --org <org> --format json
 ```
 
+## Database deletion policy
+
+Before changing `--multiple-admins-required-for-database-deletion`, read the [two-admin policy contract](references/commands.md#two-admin-database-deletion-policy). CLI v0.359.0 adds this organization-wide requirement for approval from two admins; the update changes policy only. Use explicit boolean values, review inherited defaults, obtain exact-setting approval, and read back the result. Never disable it to work around a database deletion refusal.
+
 ## Workflows
 
 ### Switch Between Organizations
