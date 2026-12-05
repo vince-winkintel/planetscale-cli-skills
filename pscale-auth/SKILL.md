@@ -11,6 +11,10 @@ Manage authentication for the PlanetScale CLI.
 
 CLI v0.359.0 says service tokens need an expiration date; the existing warning triggers and TTL serialization remain unchanged. Follow the [current warning contract](references/commands.md#current-expiration-warning) and retain approved positive lifetimes, secret-delivery and read-back gates.
 
+## DPoP-bound login
+
+CLI v0.360.0 requests DPoP-bound login tokens with a fresh ML-DSA-44 key. A returned DPoP token and its private key are stored together; API signing uses that pair while bearer and service-token modes remain distinct. Follow the self-contained [DPoP lifecycle, auth selection and transport reference](references/dpop.md). Credential replacement still needs explicit authorization; never inspect or export the token/key or change auth mode to bypass a failure.
+
 ## Common Commands
 
 ```bash
@@ -70,7 +74,8 @@ See `pscale-service-token` skill for token creation.
 Recent `pscale` global flags also accept API-token based auth for automation:
 
 ```bash
-pscale database list --org <org> --api-token <token>
+# User-controlled secret injection supplies PLANETSCALE_API_TOKEN.
+pscale database list --org <org>
 ```
 
 Prefer environment/secret-manager injection over putting tokens in shell history. Never commit tokens to skill repos or scripts.
@@ -136,8 +141,8 @@ pscale database list --org <org>
 **Solutions:**
 - Check network connectivity
 - Ensure firewall allows https://auth.planetscale.com
-- Try headless browser auth (not supported by pscale, use service tokens instead)
-- Use service token for non-interactive environments
+- For explicitly authorized onboarding without a TTY, use JSON login and relay required browser actions to the user; it still needs user approval and can wait on the keyring
+- For unattended jobs, use an existing approved service-token configuration; do not switch credentials automatically
 
 ### "Unauthorized" errors
 

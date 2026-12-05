@@ -152,6 +152,12 @@ pscale branch delete <database> <branch-name> --org <org>
 pscale branch promote <database> <branch-name> --org <org>
 ```
 
+## Branch contents and API authentication
+
+Ordinary PostgreSQL/Neki branch creation starts empty; `--from` alone is not a data-copy promise. Vitess/MySQL branch creation copies schema. Backup restores and PostgreSQL point-in-time recovery are separate, explicitly approved workflows below; explicit `--seed-data` is another data-branching path and is mutually exclusive with restore flags. The v0.360.0 upstream guide corrects terminology, not a new runtime feature or compatibility floor. Inspect the engine, effective flags and intended source before creation and verify readiness and expected contents afterward. [Immutable creation implementation](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/cmd/branch/create.go).
+
+CLI v0.360.0 live-connection inspection/control supports the stored DPoP token/key pair. Direct API tokens and service tokens retain their own modes; environment/user-config defaults can select them instead of loading stored credentials. Never inspect or export credentials, change auth mode to bypass a failure, or weaken TLS. This signs HTTP API calls; it does not change SQL/proxy TLS or authorize connection cancellation/termination. [Caller](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/cmd/branch/connections/client.go) and [HTTP client](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/connections/client.go).
+
 ## Workflows
 
 ### Paginate branch inventory
@@ -163,7 +169,7 @@ pscale branch list <database> --page 1 --per-page 100 --format json
 pscale branch list <database> --page 2 --per-page 100 --format json
 ```
 
-### Schema Migration Workflow (Standard)
+### Schema Migration Workflow (Vitess/MySQL)
 
 ```bash
 # 1. Create development branch
@@ -183,6 +189,8 @@ pscale deploy-request create my-database feature-migration
 ```
 
 ### Quick Branch for MR/PR
+
+This schema-based example targets Vitess/MySQL. For PostgreSQL/Neki, ordinary creation does not copy source contents; select an approved restore workflow when data is required.
 
 ```bash
 # Match PlanetScale branch to your MR/PR branch

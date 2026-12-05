@@ -46,6 +46,12 @@ metadata:
 
 Comprehensive `pscale` command reference and workflows for managing PlanetScale databases via terminal.
 
+## Login signing and branch contents
+
+CLI v0.360.0 requests DPoP-bound login tokens and stores a returned bound token with its ML-DSA-44 private key. API requests use the pair; direct API tokens and service tokens retain separate modes and can skip stored-credential loading through effective environment/user-config defaults. Never inspect/export the pair or change auth modes to bypass errors. Login can replace credentials and write default organization configuration; printed recovery suggestions do not perform those writes. Existing authorization, user-controlled browser/keyring and production gates still apply. HTTP signing does not change SQL/proxy TLS. Route detailed behavior to `pscale-auth`; [immutable login](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/cmd/auth/login.go) and [selection/storage](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/config/config.go).
+
+Ordinary PostgreSQL/Neki branches start empty; `--from` alone does not promise copied data. Vitess/MySQL branches copy schema. Use separately approved backup/PITR or explicit seed-data workflows when contents are needed, respecting engine restrictions. This is a documentation correction, not a new branch feature minimum; [creation source](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/cmd/branch/create.go).
+
 ## Destructive-operation safety
 
 These gates apply to every destructive example here, including deletion, demotion, protection removal, connection/transaction termination, deploy-request closure/revert, and cleanup. Command examples and CLI confirmation prompts are not authorization.

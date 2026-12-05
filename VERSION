@@ -1,6 +1,13 @@
-1.0.47
+1.0.48
 
 Release/version change metadata for this skill set lives here, not in individual skill files.
+
+- PlanetScale CLI v0.360.0 — unreleased candidate (package 1.0.48)
+  - Reviewed all nine release items and 17 changed paths at immutable commit `0898949b01d37dc48afa0a3aaeb3d195cd381378`; supplied verification covers 924 source blobs.
+  - Added source-backed DPoP login, ML-DSA-44 paired credential lifecycle/permissions, effective auth selection, canonical target URI and HTTP transport boundaries. New behavior minimum is v0.360.0; existing command minima remain unchanged.
+  - Reconciled headless-login advice and clarified empty ordinary PostgreSQL/Neki branches versus explicit restore/seed-data workflows; preserved v0.359.0 guidance and all historical help capture bytes/provenance.
+  - Reviewed Go 1.27.3 module alignment, ansi 0.11.10, go-shellwords 1.0.17 and compress 1.20.5 dependency changes without inventing CLI compatibility floors or changing local runtime/tests/gates.
+  - Documentation-only unpublished candidate. No new binary/help capture, credentials, live service mutations, staging, commits or remote writes. Parent owns independent source audit, exact-candidate gates and fresh review. Inherited denied-export, publication and installation issues remain unresolved and separate.
 
 - PlanetScale CLI v0.359.0 — unreleased candidate (package 1.0.47)
   - Reviewed all 11 published release items and all 24 changed paths at immutable commit `6584f46570b419dfadf57e20ffcdf0293615a89a`; supplied verification covers 922 source blobs.

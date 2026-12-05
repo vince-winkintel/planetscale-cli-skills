@@ -1,5 +1,7 @@
 # Authentication and API credential behavior
 
+For CLI v0.360.0, see the [DPoP login, paired storage and request-signing contract](dpop.md). Older help captures below remain historical; they do not describe the new runtime behavior.
+
 ## Compatibility and source
 
 The lazy credential loading, direct-consumer loading, and logout/migration behavior described here require **PlanetScale CLI v0.353.0 or later**. Check the installed CLI before relying on these fixes; older versions can access credential storage during startup or handle unreadable stored tokens differently. This is a behavior minimum, not a minimum for the existence of `auth`, `api`, or service-token flags.
