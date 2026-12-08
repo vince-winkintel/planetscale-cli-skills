@@ -217,7 +217,7 @@ pscale database ip-restriction update <database> <entry-id> --org <org> \
   --cidrs 203.0.113.10/32
 ```
 
-On update, only supplied flags change; an empty description clears it, while empty schema/role broadens the entry to all logical databases/roles. Before `delete`, verify the entry ID and replacement access path, obtain approval, avoid `--force` unless explicitly authorized, and list the rules again afterward. Removing or narrowing a nonfinal rule can block database access; broadening one can expose it. Deleting the last rule allows all IPs on all branches and needs explicit approval for that widening.
+On update, only supplied flags change; an empty description clears it, while empty schema/role broadens the entry to all logical databases/roles. Before `delete`, verify the entry ID and replacement access path, obtain approval, avoid `--force` unless explicitly authorized, and list the rules again afterward. Narrowing any rule, or removing a nonfinal rule, can block database access; broadening one can expose it. Deleting the last rule allows all IPs on all branches and needs explicit approval for that widening.
 
 ### Dump from a Vitess read-only region
 

@@ -132,7 +132,7 @@ pscale org update --org <org> \
   --format json
 
 # Verification: the update's JSON response above returns the resulting settings;
-# `pscale org show` only prints the locally active org name and ignores --org
+# `pscale org show` only prints the locally active org name and rejects --org
 ```
 
 `--idp-sso-managed-roles` controls roles from the SSO profile; `--idp-managed-roles` controls roles from directory sync. They are mutually exclusive when enabled: enabling either one explicitly turns the other off, and enabling both in one command is rejected. Passing one as `false` leaves the other setting unchanged. `--spend-alert-amount` must be a valid monthly amount. Do not claim that disabling spend alerts clears the stored amount; the CLI validates contradictory combinations rather than silently dropping them.

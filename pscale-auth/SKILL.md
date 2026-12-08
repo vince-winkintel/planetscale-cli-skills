@@ -13,7 +13,7 @@ CLI v0.359.0 says service tokens need an expiration date; the existing warning t
 
 ## DPoP-bound login
 
-CLI v0.360.0 requests DPoP-bound login tokens with a fresh ML-DSA-44 key. A returned DPoP token and its private key are stored together; API signing uses that pair while bearer and service-token modes remain distinct. Follow the self-contained [DPoP lifecycle, auth selection and transport reference](references/dpop.md). Credential replacement still needs explicit authorization; never inspect or export the token/key or change auth mode to bypass a failure.
+CLI v0.360.0 requests DPoP-bound login tokens with a fresh ML-DSA-44 key. A returned DPoP token and its private key are stored together; API signing uses that pair while bearer and service-token modes remain distinct. Before login, verify that every binary sharing the credential store supports paired credentials; older binaries can submit the stored JSON, including private-key material, as a token. Follow the self-contained [DPoP lifecycle, mixed-version compatibility, auth selection and transport reference](references/dpop.md). Credential replacement still needs explicit authorization; never inspect or export the token/key or change auth mode to bypass a failure.
 
 ## Common Commands
 

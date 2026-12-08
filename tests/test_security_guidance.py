@@ -27,6 +27,7 @@ NESTED_GROUPS = {
     ("billing", "payment-method"), ("branch", "connections"),
     ("branch", "query-patterns"), ("branch", "shard"),
     ("keyspace", "read-only-regions"), ("database", "read-only-regions"),
+    ("database", "ip-restriction"),
     ("org", "member"), ("org", "sso", "domain"), ("org", "team"),
     ("org", "team", "member"), ("traffic-control", "budget"),
     ("traffic-control", "rule"),

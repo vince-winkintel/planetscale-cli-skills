@@ -4,6 +4,8 @@ Complete help from the official checksum-verified PlanetScale CLI v0.359.0 macOS
 
 [Official release](https://github.com/planetscale/cli/releases/tag/v0.359.0); archive `pscale_0.359.0_macOS_arm64.tar.gz` SHA-256 `b5fdba31bf7448ff694ff5936a2600bbb36641e2d86e859a4ed343779932754c`; binary SHA-256 `4ae54b4ea4b536b5918f277d577f54613c8512390b266d29b331121030280d25`. The archive matches the published `pscale_0.359.0_checksums.txt` and release asset digest.
 
+The added IP-restriction delete capture and re-verification of every fence in this file use that same checksum-verified v0.359.0 binary, empty credential-free HOME/XDG/cwd, `NO_COLOR=1`, `TERM=dumb` and `PSCALE_NO_UPDATE_NOTIFIER=1`. Only help/version were run; no live resource mutation or network-isolation claim is implied.
+
 ## pscale database --help
 
 <!-- capture: database__help.stdout -->
@@ -281,6 +283,40 @@ Flags:
   -h, --help[=true|false]    help for create
       --role string          PostgreSQL role to allow (omit for all roles)
       --schema string        PostgreSQL logical database name to allow (matches the connection database, not a schema; omit for all databases)
+
+Global Flags:
+      --api-token string          The API token to use for authenticating against the PlanetScale API.
+      --api-url string            The base URL for the PlanetScale API. (default "https://api.planetscale.com/")
+      --config string             Config file (default is $HOME/.config/planetscale/pscale.yml)
+      --debug[=true|false]        Enable debug mode
+  -f, --format string             Show output in a specific format. Possible values: [human, json, csv] (default "human")
+      --no-color[=true|false]     Disable color output
+      --org string                The organization for the current user
+      --service-token string      Service Token for authenticating.
+      --service-token-id string   The Service Token ID for authenticating.
+
+Agents: run "pscale --skill" to print the installable agent skill, "pscale agent-guide --format json" for machine-readable guidance, or "pscale help agents" to read the full guide.
+```
+
+## pscale database ip-restriction delete --help
+
+<!-- capture: database__ip-restriction__delete__help.stdout -->
+```text
+Delete an IP restriction allowlist rule from a PostgreSQL database.
+
+Rules apply to all branches of the database. Deleting a rule removes the access
+it granted; deleting the last remaining rule allows connections from all IPs on
+all branches.
+
+Usage:
+  pscale database ip-restriction delete <database> <entry-id> [flags]
+
+Aliases:
+  delete, rm
+
+Flags:
+      --force[=true|false]   Delete an IP restriction entry without confirmation
+  -h, --help[=true|false]    help for delete
 
 Global Flags:
       --api-token string          The API token to use for authenticating against the PlanetScale API.
