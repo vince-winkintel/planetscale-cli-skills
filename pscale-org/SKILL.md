@@ -52,6 +52,10 @@ pscale org team create --org <org> --name <name> --description <description> --f
 pscale org team member add <team-id> <email-or-user-id> --org <org> --format json
 ```
 
+## Database deletion policy
+
+Before changing `--multiple-admins-required-for-database-deletion`, read the [two-admin policy contract](references/commands.md#two-admin-database-deletion-policy). CLI v0.359.0 adds this organization-wide requirement for approval from two admins; the update changes policy only. Use explicit boolean values, review inherited defaults, obtain exact-setting approval, and read back the result. Never disable it to work around a database deletion refusal.
+
 ## Workflows
 
 ### Switch Between Organizations
@@ -128,7 +132,7 @@ pscale org update --org <org> \
   --format json
 
 # Verification: the update's JSON response above returns the resulting settings;
-# `pscale org show` only prints the locally active org name and ignores --org
+# `pscale org show` only prints the locally active org name and rejects --org
 ```
 
 `--idp-sso-managed-roles` controls roles from the SSO profile; `--idp-managed-roles` controls roles from directory sync. They are mutually exclusive when enabled: enabling either one explicitly turns the other off, and enabling both in one command is rejected. Passing one as `false` leaves the other setting unchanged. `--spend-alert-amount` must be a valid monthly amount. Do not claim that disabling spend alerts clears the stored amount; the CLI validates contradictory combinations rather than silently dropping them.

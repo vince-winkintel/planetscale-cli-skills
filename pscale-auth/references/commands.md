@@ -1,5 +1,7 @@
 # Authentication and API credential behavior
 
+For CLI v0.360.0, see the [DPoP login, paired storage and request-signing contract](dpop.md). Older help captures below remain historical; they do not describe the new runtime behavior.
+
 ## Compatibility and source
 
 The lazy credential loading, direct-consumer loading, and logout/migration behavior described here require **PlanetScale CLI v0.353.0 or later**. Check the installed CLI before relying on these fixes; older versions can access credential storage during startup or handle unreadable stored tokens differently. This is a behavior minimum, not a minimum for the existence of `auth`, `api`, or service-token flags.
@@ -35,6 +37,10 @@ Logout is a credential mutation, not a diagnostic probe. Require explicit author
 ## Service-token creation compatibility
 
 For the standalone auth skill's CI setup example, `service-token create --cidrs` requires **PlanetScale CLI v0.355.0 or later**; existing create name/TTL and authentication commands keep their earlier compatibility. Check installed help and stop if restrictions cannot be expressed; do not silently create an unrestricted token. [Create and integer TTL handling](https://github.com/planetscale/cli/blob/00631d2b78af4f51767815c83dfc3b96d1525442/internal/cmd/token/create.go), [CIDR normalization](https://github.com/planetscale/cli/blob/00631d2b78af4f51767815c83dfc3b96d1525442/internal/cmd/token/update.go), and [effective flag fallback](https://github.com/planetscale/cli/blob/00631d2b78af4f51767815c83dfc3b96d1525442/internal/cmd/root.go#L481-L577) are immutable source contracts. Create trims and drops blank CIDR entries; effective omission or an empty normalized list leaves the token unrestricted and requires explicit approval. Nonempty environment/user-config values can supply omitted name, TTL, or CIDRs, but CIDR user config must be a scalar string such as `cidrs: "192.0.2.0/24,198.51.100.1/32"`; a YAML sequence is silently ignored by `viper.GetString`-based flag presetting. Pass approved restrictions explicitly and verify the exact token; do not dump settings to inspect them. Create TTL is integer seconds, with zero/omission omitted from the request; `never` is not valid. Use human or JSON for creation: CSV output fails after the API call, potentially leaving a created token without a delivered secret. Do not automatically retry; reconcile safe metadata/access and stop on uncertainty. Creation still requires exact-target/scope approval, dependency checks, user-controlled secret delivery and JSON metadata/access read-back under the skill's local gates.
+
+## Current expiration warning
+
+CLI v0.359.0 changes the warning to “Service tokens need an expiration date. Pass --ttl with a number of seconds.” This is a wording change to the v0.356.0 warning, not new local enforcement or proof of server acceptance. Create/duplicate with effective zero/omitted TTL and update with effective `never` still warn; omitted update TTL preserves expiry without this warning. Keep an approved positive lifetime, secret-safe delivery and exact-token expiry/access read-back. Never drop TTL or clear expiry to bypass rejection. [Immutable warning source](https://github.com/planetscale/cli/blob/6584f46570b419dfadf57e20ffcdf0293615a89a/internal/cmd/token/create.go).
 
 ## Service-token expiry transition
 

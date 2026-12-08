@@ -7,6 +7,10 @@ description: Manage PlanetScale service tokens for CI/CD authentication and OIDC
 
 Create, list, and manage service tokens for CI/CD and automation.
 
+## Expiration warning
+
+CLI v0.359.0 says service tokens need an expiration date; the existing warning triggers and TTL serialization remain unchanged. Follow the [current warning contract](references/commands.md#current-expiration-warning) and retain approved positive lifetimes, secret-delivery and read-back gates.
+
 ## Destructive-operation safety
 
 These gates apply to every destructive example here, including deletion, demotion, protection removal, connection/transaction termination, deploy-request closure/revert, and cleanup. Command examples and CLI confirmation prompts are not authorization.

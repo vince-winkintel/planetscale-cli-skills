@@ -31,7 +31,8 @@ class ExampleParserTests(unittest.TestCase):
                 self.assertEqual(destructive_commands(text), [path])
 
     def test_nested_destructive_paths_preserve_literal_boundaries(self):
-        for group in ('backup policy', 'branch config-profile', 'branch router'):
+        for group in ('backup policy', 'branch config-profile', 'branch router',
+                      'database ip-restriction'):
             with self.subTest(group=group):
                 command = 'pscale ' + group + ' delete <database> <id> --org <org>'
                 text = '```bash\n  ' + command + '\n```'
