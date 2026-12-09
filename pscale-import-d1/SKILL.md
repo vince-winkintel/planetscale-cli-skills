@@ -25,11 +25,17 @@ pscale import d1 doctor --format json
 
 `start` requires `pgloader` on `PATH`. For small databases, `--method psql` uses `psql` for schema and `pgloader` for data; for larger exports, use `--method pgloader`.
 
+### Transaction-wrapped exports
+
+CLI v0.361.0 fixes SQLite staging of transaction-wrapped dumps: it removes dump-level BEGIN/COMMIT and commits each chunk separately, with fail-fast SQL handling and foreign keys off for local staging. Detection is per line and does not carry quote state across lines: a standalone BEGIN/COMMIT line inside a multiline text value can be stripped, and a ROLLBACK line can reject the export. Stop on that shape and obtain an approved compatible export/loading path; staging-to-destination verification alone cannot detect text already altered during staging. A recognized dump-level ROLLBACK rejects the export; obtain a consistent re-export and re-lint rather than removing the marker. Failed chunk loads trigger best-effort cleanup of generated SQLite staging, not rollback of destination writes. Existing cached staging may be reused, so an upgrade alone does not establish correctness. See the [source-backed staging and notifier contract](references/commands.md#transaction-wrapped-exports-and-cancellation).
+
+Cancellation notifications now say `[IMPORT_FAILED] import cancelled by interrupt`; timeouts remain distinct. Neither message proves destination rollback or authorizes a retry. Inspect saved status, source identity and destination state before obtaining approval to resume, then verify rows/content.
+
 ### SQLite configuration isolation
 
 pscale isolates its internal `sqlite3` calls from `~/.sqliterc` and forces batch, no-header output. User settings such as `.headers on` or `.mode column` therefore do not corrupt D1 import row-count and verification parsing. Integer parsing is strict, stderr stays separate from parsed output, and unusual SQLite identifiers are quoted correctly.
 
-If a D1 import or verification fails with unexpected SQLite output, upgrade pscale to the current release and rerun the same migration step. Treat an `unexpected output` error on a current release as a real parsing/data problem, and preserve the reported output and stderr when troubleshooting.
+If a D1 import or verification fails with unexpected SQLite output, confirm the installed release includes this `~/.sqliterc` isolation; older binaries can let user settings corrupt parsed output. Upgrade through an approved path if isolation is absent, then diagnose the same migration step; inspect state and obtain approval before rerunning any step that writes. If isolation is present, treat an `unexpected output` error as a real parsing/data problem, and preserve the reported output and stderr when troubleshooting.
 
 The CLI hardens generated identifiers and output paths in D1 migration state. Keep migration IDs and output paths literal, avoid deriving filenames from untrusted input in wrapper scripts, and preserve the CLI's final wait/status output before deciding whether to resume, verify, or mark complete.
 
@@ -68,7 +74,7 @@ pscale import d1 convert-schema \
   --format json
 
 # 3. Preview the import plan and save a migration ID without loading data
-pscale import d1 start <database> <branch> \
+pscale import d1 start <database> <branch> --org <org> \
   --input ./d1-export.sql \
   --dry-run \
   --format json
@@ -77,23 +83,23 @@ pscale import d1 start <database> <branch> \
 MIGRATION_ID=<migration-id-from-json>
 
 # 5. Run the import after the user confirms the target database/branch
-pscale import d1 start <database> <branch> \
+pscale import d1 start <database> <branch> --org <org> \
   --input ./d1-export.sql \
   --migration-id "$MIGRATION_ID" \
   --method pgloader \
   --format json
 
 # 6. Verify source/target counts, sequences, coercions, and content checks
-pscale import d1 verify <database> <branch> \
+pscale import d1 verify <database> <branch> --org <org> \
   --migration-id "$MIGRATION_ID" \
   --input ./d1-export.sql \
   --format json
 
 # 7. Mark local migration state complete when verification passes
-pscale import d1 complete <database> <branch> --migration-id "$MIGRATION_ID" --format json
+pscale import d1 complete <database> <branch> --org <org> --migration-id "$MIGRATION_ID" --format json
 ```
 
-If `<branch>` is omitted, pscale uses the default branch. Prefer passing the branch explicitly in automation to avoid importing into the wrong target.
+If `<branch>` is omitted, pscale uses the default branch. Prefer passing the branch explicitly in automation to avoid importing into the wrong target. Keep the same explicit `--org` throughout start, status, verify, and complete: local migration state is keyed by organization as well as database, branch, and migration ID.
 
 ## Command map
 
@@ -102,10 +108,10 @@ If `<branch>` is omitted, pscale uses the default branch. Prefer passing the bra
 | `pscale import d1 doctor` | Check local prerequisites | Run before migration to confirm `pgloader` and toolchain availability |
 | `pscale import d1 lint --input FILE` | Analyze D1 SQL export | Catch SQLite/D1 features that need manual handling |
 | `pscale import d1 convert-schema --input FILE --output schema.sql` | Convert SQLite DDL to PostgreSQL DDL | Review generated schema before loading |
-| `pscale import d1 start <database> [branch] --input FILE` | Lint, plan, and load data | Use `--dry-run` first; reuse `--migration-id` for the real run |
-| `pscale import d1 status <database> [branch] --migration-id ID` | Show local migration state | Resume or inspect in-progress migration state |
-| `pscale import d1 verify <database> [branch] --migration-id ID` | Verify row counts/content | Required before declaring migration complete |
-| `pscale import d1 complete <database> [branch] --migration-id ID` | Mark local migration complete | Use only after successful verification |
+| `pscale import d1 start <database> [branch] --org <org> --input FILE` | Lint, plan, and load data | Use `--dry-run` first; reuse `--migration-id` for the real run |
+| `pscale import d1 status <database> [branch] --org <org> --migration-id ID` | Show local migration state | Resume or inspect in-progress migration state |
+| `pscale import d1 verify <database> [branch] --org <org> --migration-id ID` | Verify row counts/content | Required before declaring migration complete |
+| `pscale import d1 complete <database> [branch] --org <org> --migration-id ID` | Mark local migration complete | Use only after successful verification |
 
 ## Safety rules for agents
 
@@ -141,9 +147,11 @@ Follow each issue's `remediation`, fix the source export, and rerun `lint` until
 
 ### Resume an interrupted migration
 
+Inspect status and destination state first. The start command below is a write and requires explicit approval for the existing migration, exact export and target; cancellation does not establish rollback.
+
 ```bash
-pscale import d1 status <database> <branch> --migration-id <existing-migration-id> --format json
-pscale import d1 start <database> <branch> \
+pscale import d1 status <database> <branch> --org <org> --migration-id <existing-migration-id> --format json
+pscale import d1 start <database> <branch> --org <org> \
   --input ./d1-export.sql \
   --migration-id <existing-migration-id> \
   --format json
