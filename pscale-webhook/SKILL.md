@@ -29,7 +29,7 @@ Use the redacted list for routine identifiers and persisted state. Webhook resou
 
 ## Discover supported events
 
-CLI v0.361.0 adds read-only `pscale webhook event-types [database]`. Check `pscale version` and `pscale webhook event-types --help`; older binaries do not support discovery. Select an approved compatible binary explicitly. Organization discovery includes engine kinds; database discovery returns supported subscriptions for that target. Neither call authorizes a write or sends a delivery test.
+CLI v0.361.0 adds read-only `pscale webhook event-types [database]`. Confirm `pscale version` reports v0.361.0 or later and `pscale webhook event-types --help` shows usage `pscale webhook event-types [database] [flags]`, not parent-group help. Some older binaries print parent help and exit successfully for unknown subcommands; exit status alone is not a support probe, and help text is not a JSON catalog. Select an approved compatible binary explicitly. Organization discovery includes engine kinds; database discovery returns supported subscriptions for that target. Neither call authorizes a write or sends a delivery test.
 
 ```bash
 pscale webhook event-types --org <org> --format json
@@ -88,6 +88,8 @@ Omission means absent from argv and effective environment/user-config defaults; 
 pscale webhook create <database> \
   --url https://hooks.example.com/planetscale \
   --authorization-header "$PLANETSCALE_WEBHOOK_AUTHORIZATION_HEADER" \
+  --events branch.ready,deploy_request.opened \
+  --enabled=true \
   --org <org> --format json
 ```
 
@@ -117,7 +119,7 @@ pscale webhook update <database> <webhook-id> \
 # Each synchronous update response is the read-back for that change
 ```
 
-Before updating, obtain approval for the exact target and settings, and save the redacted non-secret configuration (`url`, `events`, and `enabled`) and ensure the current Authorization value is available separately if rollback may need to restore it—the API does not return that header value. To roll back, re-run `webhook update` with the previous `--url`, complete `--events` list, and explicit `--enabled=<true|false>` values, plus either the prior `--authorization-header` value or `--clear-authorization-header`. The synchronous update response verifies persisted non-secret state; use `webhook test` to verify receiver behavior.
+Before updating, obtain approval for the exact target and settings, and save the redacted non-secret configuration (`url`, `events`, and `enabled`) and ensure the current Authorization value is available separately if rollback may need to restore it—the API does not return that header value. Before changing subscriptions, confirm the saved list is nonempty and restorable through `--events`; an empty prior list cannot be restored through this CLI flag. If it is empty or uncertain, stop until a separately approved, verified recovery path exists; do not assume an API call or delete/recreate restores equivalent state or preserves the signing secret. To roll back a restorable configuration, re-run `webhook update` with the previous `--url`, complete nonempty `--events` list, and explicit `--enabled=<true|false>` values, plus either the prior `--authorization-header` value or `--clear-authorization-header`. Compare the synchronous update response against the saved non-secret configuration, including the full event list; a successful exit alone does not establish restoration. Use `webhook test` only with separate delivery-test approval to verify receiver behavior.
 
 `--authorization-header` and `--clear-authorization-header` are mutually exclusive. An empty `--authorization-header` value is rejected; use the clear flag. Changing or clearing authentication can interrupt deliveries, so coordinate the receiver update and verify `authorization_header_configured` afterward.
 
