@@ -1,3 +1,24 @@
+## Source-backed event discovery and compatibility
+
+Minimum CLI **v0.361.0** for `webhook event-types [database]`; this does not raise the minimum of existing webhook lifecycle commands or authorization-header support (already captured with v0.329.0). Check `pscale version` and `pscale webhook event-types --help` before using discovery. An older client cannot run this command; select an approved v0.361.0-or-later binary explicitly rather than assuming an unpinned installation has it. No webhook payload-version selection flag or version field is exposed by the reviewed create/update request models; CLI version selection is separate from server payload compatibility.
+
+```bash
+# Organization catalog, including engine support
+pscale webhook event-types --org <org> --format json
+# Use this database-specific catalog before selecting subscriptions
+pscale webhook event-types <database> --org <org> --format json
+```
+
+These authenticated GET requests discover event types; they do not create/update a webhook or send a test event. No database argument returns organization-wide names, descriptions and optional `database_kinds` arrays in JSON (comma-joined in human/CSV); a database argument filters to events that database supports and uses name/description table columns. JSON preserves the API event model, including optional fields. Empty results are `[]` in JSON and an explanatory message in human output. A not-found error distinguishes organization from database scope; auth/network errors are not empty catalogs. Do not guess engine support from an organization-wide name or a historical static list.
+
+Create/update only point their `--events` help at discovery; they do not fetch or validate the catalog automatically. Required arguments, required create `--url`, update's at-least-one-change check, and mutually exclusive header flags are CLI validation. URL validity, event eligibility and delivery remain server/receiver concerns. A validation error is not a successful write, and discovery is not approval to mutate. Obtain exact-target approval for creation, updates and delivery tests, then verify persisted non-secret state and receiver behavior separately.
+
+Omission below means absent from both argv and effective environment/user-config defaults. The [root flag preset](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/internal/cmd/root.go) can mark inherited values changed; explicit argv takes precedence. Review non-secret effective settings without reading credential stores, and explicitly select approved enabled/events/header intent rather than infer it from omitted argv.
+
+Create omits `enabled` unless `--enabled` is explicitly selected: the displayed default `true` is not a promise that the client sends true. Use explicit `--enabled=true` or `--enabled=false` for approved intent. Omitted/empty create events are omitted from JSON, leaving server subscription defaults in control. Update sends only selected fields; omitted enabled preserves server state, explicit false disables delivery. A nonempty `--events` list replaces subscriptions; an empty list is omitted by `omitempty`, so `--events=""` does not reliably clear subscriptions. Confirm resulting state rather than infer an empty subscription set. Create's empty authorization header is omitted; update rejects an explicitly empty header and requires `--clear-authorization-header` to clear it. `--clear-authorization-header=false` alone performs no change and fails update validation.
+
+Sources: [command](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/internal/cmd/webhook/event_types.go), [create](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/internal/cmd/webhook/create.go), [update](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/internal/cmd/webhook/update.go), [GET routes and request models](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/internal/planetscale/webhooks.go). This is source-backed prose; historical help below retains its original bytes and provenance. No new binary capture is claimed.
+
 All help fences below are exact output from the official, checksum-verified PlanetScale CLI v0.329.0 macOS arm64 release binary after normalizing only trailing whitespace. The archive SHA-256 is `2cc70050c1f7397ed1a5c272a5d1bbe1217803966717991466057ffc806c2f7b`.
 
 ## `pscale webhook`

@@ -752,13 +752,15 @@ pscale branch vtctl move-tables stop <database> <branch-name> --org <org> \
 
 JSON results from `move-tables create`, `show`, `status`, `list`, `start`, `stop`, `switch-traffic`, `reverse-traffic`, `complete --dry-run`, `vdiff create`, and `vdiff show` may include `next_steps` commands. Treat generated commands as state-derived proposals, not authorization. If the API already returns `next_steps`, the CLI preserves those instead of replacing them.
 
+For every approved PRIMARY switch, explicitly pass `--initialize-target-sequences` to advance target VSchema sequences beyond existing IDs; otherwise new inserts may collide after unsharded-to-sharded moves. It is a no-op without sequences. The flag predates v0.361.0 and still defaults false; v0.361.0 changes generated advice, not the switch default. API-provided proposals may still omit it. Creating backing sequences with `--global-keyspace` does not replace cutover initialization. See the [sequence contract and approved command shape](references/workflow-listing.md#primary-sequence-initialization).
+
 For `move-tables status`, the CLI generates this state matrix:
 
 - Copy/replication in progress, `traffic_state: "Not Created"`, or an unknown traffic state: run `move-tables status` again.
 - No workflow streams yet with reads and writes unswitched: run `move-tables status` again.
 - Streams running with reads and writes unswitched: two alternatives are returned, `vdiff create` and `move-tables switch-traffic --tablet-types REPLICA,RDONLY`. The latter is explicitly the skip-VDiff path and bypasses VDiff review.
 - Writes switched while reads are not switched: `move-tables switch-traffic --tablet-types REPLICA,RDONLY`.
-- All reads switched while writes are not switched: `move-tables switch-traffic --tablet-types PRIMARY`.
+- All reads switched while writes are not switched: `move-tables switch-traffic --tablet-types PRIMARY --initialize-target-sequences` (CLI-generated proposals from v0.361.0).
 - All reads and writes switched: `move-tables complete --keep-data=false --keep-routing-rules=false --dry-run` for destructive cleanup preview. Before previewing or presenting this generated proposal, determine whether the source keyspace is external; if it is, rewrite the proposal to `--keep-data=true`, and never execute the generated `--keep-data=false` form against that external source.
 
 The two `--keep-data` flags protect different sides of the migration. On `complete`, `--keep-data=true` keeps source tables. With `--keep-data=false`, `--rename-tables=true` renames source tables instead of dropping them, while `--rename-tables=false` permits dropping them. For an external source keyspace, `--keep-data` must always be `true`; the CLI does not enforce that value. State `--keep-data`, `--keep-routing-rules`, and `--rename-tables` explicitly in every reviewed `complete` command. On `cancel`, `--keep-data=true` keeps data already copied into the target keyspace instead of deleting it; state that boolean explicitly too.

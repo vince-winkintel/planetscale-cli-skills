@@ -1,6 +1,14 @@
-1.0.48
+1.0.49
 
 Release/version change metadata for this skill set lives here, not in individual skill files.
+
+- PlanetScale CLI v0.361.0 — unreleased candidate (package 1.0.49)
+  - Reviewed all eight release bullets and 24 changed paths at immutable commit `e6631dcd1e67c3cf0154502f7120fe0a6049547b`; supplied verification covers 926 source blobs against baseline `0898949b01d37dc48afa0a3aaeb3d195cd381378`.
+  - Added webhook organization/database event discovery (minimum v0.361.0), output/error handling, create/update validation versus writes, omission versus explicit enabled/events/header semantics, and CLI versus payload-version compatibility. Existing lifecycle support is not assigned a new minimum.
+  - Reconciled MoveTables PRIMARY next-step advice with explicit sequence initialization, unchanged false default, existing flag compatibility and preserved API proposals; upstream AGENTS corrections do not authorize cutover or weaken external-source/production gates.
+  - Documented D1 transaction-per-chunk SQLite staging, rollback-marker rejection, best-effort staging cleanup and cancellation notifier wording (minimum v0.361.0); no destination rollback or automatic resume claim.
+  - Reviewed upstream actions/setup-go 7.0.0→7.1.0, actions/create-github-app-token 3.3.0→3.4.0, ruby/setup-ruby 1.338.0→1.343.0, zizmor-action 0.8.1→0.9.2 and tools-only golang.org/x/tools 0.52.0→0.53.0. These affect upstream CI/tooling; no local runtime, workflow, installer, auth or security-gate edits or CLI compatibility floor are warranted.
+  - Documentation-only unpublished candidate; historical captured help bytes/provenance preserved. No new binary claim, credential access or live service mutations. Parent owns checkpoints/commits/push/PR, full candidate gates and fresh review. Inherited denied-export, publication and installation blockers remain unresolved; no silent remediation.
 
 - PlanetScale CLI v0.360.0 — unreleased candidate (package 1.0.48)
   - Reviewed all nine release items and 17 changed paths at immutable commit `0898949b01d37dc48afa0a3aaeb3d195cd381378`; supplied verification covers 924 source blobs.

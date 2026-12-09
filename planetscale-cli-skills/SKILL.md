@@ -46,6 +46,8 @@ metadata:
 
 Comprehensive `pscale` command reference and workflows for managing PlanetScale databases via terminal.
 
+Source-backed CLI v0.361.0 guidance: use database-scoped webhook event discovery before selecting subscriptions; explicitly initialize target sequences on approved MoveTables PRIMARY cutovers; review transaction-wrapped D1 exports and interrupted staging before resuming. The focused webhook, branch and import-d1 skills carry compatibility, defaults and approval details. Historical help remains attributed to its captured release; no new binary capture is claimed.
+
 ## Login signing and branch contents
 
 CLI v0.360.0 requests DPoP-bound login tokens and stores a returned bound token with its ML-DSA-44 private key. API requests use the pair; direct API tokens and service tokens retain separate modes and can skip stored-credential loading through effective environment/user-config defaults. Never inspect/export the pair or change auth modes to bypass errors. Login can replace credentials and write default organization configuration; printed recovery suggestions do not perform those writes. Existing authorization, user-controlled browser/keyring and production gates still apply. HTTP signing does not change SQL/proxy TLS. Route detailed behavior to `pscale-auth`; [immutable login](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/cmd/auth/login.go) and [selection/storage](https://github.com/planetscale/cli/blob/0898949b01d37dc48afa0a3aaeb3d195cd381378/internal/config/config.go).
@@ -101,7 +103,7 @@ The PlanetScale CLI brings database branches, deploy requests, and schema migrat
 | Command | Skill | Use When |
 |---------|-------|----------|
 | **auth** | `pscale-auth` | Login, logout, service tokens, authentication management |
-| **branch/logs** | `pscale-branch` | Create, restore to a PostgreSQL recovery point, rename, protect, delete, promote, diff, list, and switchover branches; refresh MySQL schema snapshots and verify readiness; query PostgreSQL/Neki branch logs; inspect branch infra, manage Postgres size/replicas/parameters/maintenance/extensions, toggle Postgres extensions, run Postgres/Neki branch maintenance, resize Vitess VTGates and roll out VTGate parameter changes, manage live keyspace routing rules, Lookup Vindexes, and tablet throttling, manage query pattern reports, manage Vitess MoveTables workflows |
+| **branch/logs** | `pscale-branch` | Create, restore to a PostgreSQL recovery point, rename, protect, delete, promote, diff, list, and switchover branches; refresh MySQL schema snapshots and verify readiness; query PostgreSQL/Neki branch logs; inspect branch infra, manage Postgres size/replicas/parameters/maintenance/extensions, toggle Postgres extensions, run Postgres/Neki branch maintenance, resize Vitess VTGates and roll out VTGate parameter changes, manage live keyspace routing rules, Lookup Vindexes, and tablet throttling, manage query pattern reports, manage Vitess MoveTables workflows with explicit PRIMARY sequence initialization |
 | **deploy-request** | `pscale-deploy-request` | Create, review, inspect queues/operations, check storage, throttle, deploy, update auto-apply/auto-delete/per-request aggressive-cutover settings, retry failed operations after diagnosis, unblock failed deploy/revert queues, force cutover, and revert schema changes |
 | **database** | `pscale-database` | Create, list, show, update, delete, and dump databases; manage database-level and keyspace-level Vitess throttlers, keyspace VTTablet/MySQL parameters, rollout concurrency, disk-storage settings, internal/external keyspaces, aggressive-cutover defaults, PostgreSQL IP restrictions, and read-only regions |
 | **neki** | `pscale-neki` | Manage Neki data topology, shards, branch-wide change requests, config profiles, per-shard read-only replica capacity (`--read-only-replicas`) and extension sets, routers, sidecars, admin config, profile maintenance, restore sizing overrides, target-specific inspection, and router/shard role access |
@@ -111,14 +113,14 @@ The PlanetScale CLI brings database branches, deploy requests, and schema migrat
 | **insights** | `pscale-insights` | Analyze production query statistics and schema recommendations; inspect Insights Agent runs/schedules and approve feedback, repository-changing or recurring work |
 | **traffic-control** | `pscale-traffic-control` | Inventory and safely manage Postgres Traffic Control budgets and fingerprint/keyspace/tag rules |
 | **inspect** | `pscale-inspect` | Run point-in-time, read-only MySQL/Vitess, PostgreSQL, and Neki diagnostic checks against one connection target |
-| **import d1** | `pscale-import-d1` | Import Cloudflare D1 SQLite exports into PlanetScale Postgres |
+| **import d1** | `pscale-import-d1` | Import Cloudflare D1 SQLite exports into PlanetScale Postgres; transaction-wrapped staging fixes require v0.361.0+ |
 | **backup** | `pscale-backup` | Create, list, show, restore, and delete branch backups; approve emergency live-tablet sources and manage scheduled backup policies |
 | **billing** | `pscale-billing` | Inspect invoices and manage organization payment methods with sensitive billing-data safeguards |
 | **audit-log** | `pscale-audit-log` | List audit events and export filtered authentication attempts |
 | **password** | `pscale-password` | Create, list, show, update, delete, and scope Vitess connection passwords to read-only regions; inspect and mutate Postgres/Neki roles, inherited-role pairings, and connection targets |
 | **pgbouncer** | `pscale-pgbouncer` | List, inspect, create, resize, cancel, and delete dedicated PostgreSQL PgBouncers; approve dedicated/local-primary restarts and inspect restart status |
 | **dedicated-read-replica** | `pscale-read-only-replica` | List, inspect, create, resize, configure, detach with irreversible-operation approval, and delete dedicated PostgreSQL read replicas; recognize the deprecated `read-only-replica` compatibility name |
-| **webhook** | `pscale-webhook` | List, inspect, create, update, test, and delete database webhooks, including authorization headers |
+| **webhook** | `pscale-webhook` | Discover supported events (v0.361.0+); list, inspect, create, update, test, and delete database webhooks, including authorization headers |
 | **org** | `pscale-org` | List, show, switch, and update organizations; manage SSO, directory sync, email domains, members, teams, custom roles and slug-based member binding |
 | **service-token / oidc-trust** | `pscale-service-token` | Create, duplicate, update name/expiry/IP restrictions, show, and manage CI/CD service tokens; inspect allowed CIDRs and nullable last-used IP/network metadata; list OIDC providers and show their claims before managing approved least-privilege trust policy |
 

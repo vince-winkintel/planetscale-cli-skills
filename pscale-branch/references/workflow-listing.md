@@ -29,3 +29,18 @@ The waiter checks immediately, then polls every second. Its polling timeout is t
 Omitting `--cells` uses all cells for **source tablet selection**. `--all-cells` expresses that same selection by omitting the cells field in the request. `--cells cell1,cell2` limits selection; `--cells` and `--all-cells` are mutually exclusive. `--all-cells=false` does not select no cells: with `--cells` omitted, the same server all-cells default applies.
 
 Before creation, inspect the exact organization/database/branch, source and target keyspaces, eligible cells/tablets, table set, and current workflow inventory. Obtain explicit approval for source-cell scope and cross-cell load/placement impact along with the existing workflow/recovery plan. Keep `--auto-start=false` if stream start needs a later approval; otherwise creation starts automatically. Check status after creation before proposing start, traffic changes, or cleanup. Source-cell selection does not authorize routing changes or destructive completion. Use the existing branch skill's destructive-operation gates for those separate operations.
+
+## PRIMARY sequence initialization
+
+CLI **v0.361.0** adds `--initialize-target-sequences` to generated PRIMARY-switch `next_steps` and expands flag help; the flag itself predates this release (see the historical switch-traffic capture in [commands.md](commands.md)). Its declared default remains **false** (effective environment/user-config values may override omission): generated text does not enable it on a separately constructed command. Pass it explicitly for every approved PRIMARY switch. It advances target VSchema sequences beyond existing IDs, preventing insert collisions for moves such as unsharded-to-sharded; it is a no-op if no sequences are defined. `create --sharded-auto-increment-handling REPLACE --global-keyspace <keyspace>` chooses where backing sequences are created; it does not initialize them at cutover.
+
+```bash
+# Only after validating replica traffic/VDiff and approval for the exact cutover
+pscale branch vtctl move-tables switch-traffic <database> <branch> --org <org> \
+  --workflow <workflow> --target-keyspace <target> --tablet-types PRIMARY \
+  --initialize-target-sequences --format json
+```
+
+Inspect status, replication health, VDiff results, target VSchema/sequences, recovery and dependent applications before cutover; obtain explicit approval including sequence advancement, then verify status and application inserts. This is an operational write, not local validation. Generated proposals never authorize execution. API-provided `next_steps` are preserved, so even on a new CLI they may omit the flag; review and correct the proposed command. Older generated proposals also need this explicit flag when the installed client supports it; do not invent a new minimum for an existing flag or silently omit it on unsupported clients.
+
+Sources: [command flags](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/internal/cmd/branch/vtctld/move_tables.go), [generated next steps](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/internal/cmd/branch/vtctld/workflow_next_steps.go). The upstream [AGENTS correction](https://github.com/planetscale/cli/blob/e6631dcd1e67c3cf0154502f7120fe0a6049547b/AGENTS.md) is corroborating documentation, not executable authority. Its sequence recommendation does not relax local cutover, external-source retention, cleanup or production approval gates.
