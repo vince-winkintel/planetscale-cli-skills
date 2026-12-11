@@ -46,7 +46,9 @@ metadata:
 
 Comprehensive `pscale` command reference and workflows for managing PlanetScale databases via terminal.
 
-Source-backed CLI v0.361.0 guidance: use database-scoped webhook event discovery before selecting subscriptions; explicitly initialize target sequences on approved MoveTables PRIMARY cutovers; review transaction-wrapped D1 exports and interrupted staging before resuming. The focused webhook, branch and import-d1 skills carry compatibility, defaults and approval details. Historical help remains attributed to its captured release; no new binary capture is claimed.
+Source-backed CLI v0.362.0 adds dedicated PostgreSQL read-replica upgrade: an irreversible detach into a standalone branch followed by an asynchronous major-version upgrade, with exact-target/version approval and branch/capacity read-back. See [the upgrade contract](../pscale-read-only-replica/SKILL.md#upgrade-into-a-standalone-branch-v03620). Historical help remains attributed to its captured release; no new binary capture is claimed.
+
+Retained source-backed CLI v0.361.0 guidance: use database-scoped webhook event discovery before selecting subscriptions; explicitly initialize target sequences on approved MoveTables PRIMARY cutovers; review transaction-wrapped D1 exports and interrupted staging before resuming. The focused webhook, branch and import-d1 skills carry compatibility, defaults and approval details. Historical help remains attributed to its captured release; no new binary capture is claimed.
 
 ## Login signing and branch contents
 
@@ -119,12 +121,12 @@ The PlanetScale CLI brings database branches, deploy requests, and schema migrat
 | **audit-log** | `pscale-audit-log` | List audit events and export filtered authentication attempts |
 | **password** | `pscale-password` | Create, list, show, update, delete, and scope Vitess connection passwords to read-only regions; inspect and mutate Postgres/Neki roles, inherited-role pairings, and connection targets |
 | **pgbouncer** | `pscale-pgbouncer` | List, inspect, create, resize, cancel, and delete dedicated PostgreSQL PgBouncers; approve dedicated/local-primary restarts and inspect restart status |
-| **dedicated-read-replica** | `pscale-read-only-replica` | List, inspect, create, resize, configure, detach with irreversible-operation approval, and delete dedicated PostgreSQL read replicas; recognize the deprecated `read-only-replica` compatibility name |
+| **dedicated-read-replica** | `pscale-read-only-replica` | List, inspect, create, resize, configure, detach or detach-and-upgrade (v0.362.0+) with irreversible-operation approval, and delete dedicated PostgreSQL read replicas; recognize the deprecated `read-only-replica` compatibility name |
 | **webhook** | `pscale-webhook` | Discover supported events (v0.361.0+); list, inspect, create, update, test, and delete database webhooks, including authorization headers |
 | **org** | `pscale-org` | List, show, switch, and update organizations; manage SSO, directory sync, email domains, members, teams, custom roles and slug-based member binding |
 | **service-token / oidc-trust** | `pscale-service-token` | Create, duplicate, update name/expiry/IP restrictions, show, and manage CI/CD service tokens; inspect allowed CIDRs and nullable last-used IP/network metadata; list OIDC providers and show their claims before managing approved least-privilege trust policy |
 
-Route Postgres scheduled maintenance to `pscale-maintenance` (`branch maintenance window/event`); immediate Postgres/Neki maintenance stays in `pscale-branch`. Promotion/demotion commands support MySQL/Postgres/Neki subject to API eligibility; sizing belongs to `pscale-branch` and requires engine/feature and capacity approval. Sizing applies to Postgres/Neki, except promotion `--cluster-size` also applies to the MySQL default keyspace. Vitess ignores promotion `--replicas` and both demotion sizing flags. Detach belongs to `pscale-read-only-replica`, is visible in help from v0.359.0 but still requires API eligibility, and is never automatic cleanup.
+Route Postgres scheduled maintenance to `pscale-maintenance` (`branch maintenance window/event`); immediate Postgres/Neki maintenance stays in `pscale-branch`. Promotion/demotion commands support MySQL/Postgres/Neki subject to API eligibility; sizing belongs to `pscale-branch` and requires engine/feature and capacity approval. Sizing applies to Postgres/Neki, except promotion `--cluster-size` also applies to the MySQL default keyspace. Vitess ignores promotion `--replicas` and both demotion sizing flags. Detach belongs to `pscale-read-only-replica`, is visible in help from v0.359.0 but still requires API eligibility, and is never automatic cleanup. Upgrade (v0.362.0+) also belongs there: it requests detachment and a major-version upgrade of the returned branch, requires explicit version/capacity/access approval, and continues asynchronously.
 
 ## Decision Trees
 

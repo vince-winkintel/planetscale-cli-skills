@@ -1,6 +1,6 @@
 ---
 name: pscale-read-only-replica
-description: Manage dedicated PostgreSQL read replicas with PlanetScale CLI. Use when listing, inspecting, creating, resizing, configuring, detaching, or deleting Postgres dedicated read replicas, choosing replica regions, or changing replica parameters. Triggers on pscale dedicated-read-replica, pscale read-only-replica, Postgres read replica, analytics replica, read capacity, replica region, replica parameters.
+description: Manage dedicated PostgreSQL read replicas with PlanetScale CLI. Use when listing, inspecting, creating, resizing, configuring, detaching, upgrading, or deleting Postgres dedicated read replicas, choosing replica regions, or changing replica parameters. Triggers on pscale dedicated-read-replica, pscale read-only-replica, Postgres read replica, analytics replica, read capacity, replica region, replica parameters.
 ---
 
 # pscale dedicated-read-replica
@@ -104,6 +104,12 @@ pscale dedicated-read-replica list <database> <branch> --org <org> --format json
 
 Headless/JSON execution requires separately approved `--force` up front; it suppresses confirmation, not readiness or feature restrictions. Do not retry a refused or ambiguous detach automatically. JSON returns a Postgres branch model; the new branch may still be promoting (`ready: false`). Use bounded read-only checks of that returned branch and source capacity; report pending state if readiness is not established. A success message does not prove promotion or application cutover is complete.
 
+## Upgrade into a standalone branch (v0.362.0+)
+
+`pscale dedicated-read-replica upgrade <database> <branch> <name> --major-version <version> --org <org>` requests irreversible detachment followed by a major-version upgrade of the new branch. Apply the existing destructive-operation gates above: obtain exact-target and version approval, review copied roles and writable branch access, remaining source read capacity, routing, ongoing cost, dependencies and recovery. The source branch is not upgraded in place. Headless/JSON execution requires separately approved `--force`; it only suppresses confirmation.
+
+The required version is a string with an empty declared default; the CLI does not validate supported versions or upgrade direction locally. The command returns a branch while upgrading continues; the new branch refuses backups, role creation and new dedicated replicas until completion. Read back the returned branch with `pscale branch show <database> <returned-branch> --org <org> --format json`, verify version/readiness and dependent health, and reconcile the source replica inventory and remaining capacity. A 404 can mean unavailable upgrades, not absence; never automatically retry an ambiguous irreversible write. See [the complete upgrade contract](references/upgrade.md) for flags/defaults, client/server boundaries, compatibility alias, approval and read-back details.
+
 ## Delete
 
 Deletion removes dedicated read capacity and can break clients routed to the named replica. Inventory those clients, confirm replacement capacity and the exact target, obtain explicit approval, and verify the resource before using `--force` in headless/JSON execution.
@@ -133,4 +139,4 @@ Never add `--force` merely to bypass an interactive prompt. JSON/CSV and other n
 
 ## Reference
 
-See `references/commands.md` for checksum-verified command help surfaces.
+See [historical command help](references/commands.md) and the [source-backed v0.362.0 upgrade contract](references/upgrade.md). Historical help is not a current command inventory.

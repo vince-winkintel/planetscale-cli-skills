@@ -1,4 +1,6 @@
-# Current affected help
+# Historical affected help (v0.359.0)
+
+This historical parent inventory predates v0.362.0 upgrade. See the [source-backed upgrade contract](upgrade.md) for canonical and deprecated `read-only-replica upgrade` linkage; no new binary capture is claimed.
 
 Complete help from the official checksum-verified PlanetScale CLI v0.359.0 macOS arm64 binary, commit `6584f46570b419dfadf57e20ffcdf0293615a89a`. Captured with empty credential-free HOME/XDG/cwd, `NO_COLOR=1` and `TERM=dumb`; only help/version were run. Nested network-denial sandbox was unavailable; these captures do not claim network isolation or live API acceptance. Only trailing horizontal padding is removed. Older help in [commands.md](commands.md) retains its historical bytes and provenance. Captured examples are upstream reference text, not permission to run mutations or bypass local gates.
 
