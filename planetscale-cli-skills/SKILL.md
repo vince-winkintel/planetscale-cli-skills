@@ -46,7 +46,7 @@ metadata:
 
 Comprehensive `pscale` command reference and workflows for managing PlanetScale databases via terminal.
 
-Source-backed CLI v0.362.0 adds dedicated PostgreSQL read-replica upgrade: an irreversible detach into a standalone branch followed by an asynchronous major-version upgrade, with exact-target/version approval and branch/capacity read-back. See [the upgrade contract](../pscale-read-only-replica/SKILL.md#upgrade-into-a-standalone-branch-v03620). Historical help remains attributed to its captured release; no new binary capture is claimed.
+Source-backed CLI v0.362.0 adds dedicated PostgreSQL read-replica upgrade: an irreversible detach into a standalone branch followed by an asynchronous major-version upgrade, with exact-target/version approval and branch/capacity read-back. See the `pscale-read-only-replica` skill, section "Upgrade into a standalone branch", for the upgrade contract; install that skill separately if using only this orchestrator. Historical help remains attributed to its captured release; no new binary capture is claimed.
 
 Retained source-backed CLI v0.361.0 guidance: use database-scoped webhook event discovery before selecting subscriptions; explicitly initialize target sequences on approved MoveTables PRIMARY cutovers; review transaction-wrapped D1 exports and interrupted staging before resuming. The focused webhook, branch and import-d1 skills carry compatibility, defaults and approval details. Historical help remains attributed to its captured release; no new binary capture is claimed.
 

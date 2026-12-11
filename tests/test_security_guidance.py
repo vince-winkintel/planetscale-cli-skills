@@ -21,6 +21,11 @@ GATED_SKILLS = {
     "pscale-service-token", "pscale-sql", "pscale-traffic-control", "pscale-webhook",
 }
 DESTRUCTIVE_VERBS = {"delete", "remove", "demote", "kill", "kill-transaction", "close", "revert"}
+IRREVERSIBLE_PATHS = {
+    (group, action)
+    for group in ("dedicated-read-replica", "read-only-replica")
+    for action in ("detach", "upgrade")
+}
 # Command paths, never resource names or substrings of flag names.
 NESTED_GROUPS = {
     ("backup", "policy"), ("branch", "config-profile"), ("branch", "router"),
@@ -51,6 +56,7 @@ def destructive_commands(text):
             depth = max([1] + [len(group) for group in NESTED_GROUPS
                                if tuple(argv[:len(group)]) == group])
             risky = len(argv) > depth and argv[depth] in DESTRUCTIVE_VERBS
+            risky |= tuple(argv[:2]) in IRREVERSIBLE_PATHS
             risky |= any(flag in argv for flag in (
                 "--deletion-protected=false", "--protected=false",
                 "--auto-delete-branch", "--auto-delete-branch=true"))

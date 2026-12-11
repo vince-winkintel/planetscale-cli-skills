@@ -1,4 +1,4 @@
-# Historical affected help (v0.359.0)
+# Historical dedicated-replica help (v0.359.0)
 
 This historical parent inventory predates v0.362.0 upgrade. See the [source-backed upgrade contract](upgrade.md) for canonical and deprecated `read-only-replica upgrade` linkage; no new binary capture is claimed.
 
