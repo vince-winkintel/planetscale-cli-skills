@@ -7,7 +7,9 @@ Destructive examples require explicit approval for the exact organization and ap
 [![ClawHub](https://img.shields.io/badge/ClawHub-planetscale--cli--skills-blue)](https://clawhub.ai/skills/planetscale-cli-skills)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Source-backed CLI v0.361.0 guidance: use database-scoped webhook event discovery before selecting subscriptions; explicitly initialize target sequences on approved MoveTables PRIMARY cutovers; review transaction-wrapped D1 exports and interrupted staging before resuming. The focused webhook, branch and import-d1 skills carry compatibility, defaults and approval details. Historical help remains attributed to its captured release; no new binary capture is claimed.
+Source-backed CLI v0.362.0 adds dedicated PostgreSQL read-replica upgrade: an irreversible detach into a standalone branch followed by an asynchronous major-version upgrade, with exact-target/version approval and branch/capacity read-back. See [the upgrade contract](pscale-read-only-replica/references/upgrade.md). Historical help remains attributed to its captured release; no new binary capture is claimed.
+
+Retained source-backed CLI v0.361.0 guidance: use database-scoped webhook event discovery before selecting subscriptions; explicitly initialize target sequences on approved MoveTables PRIMARY cutovers; review transaction-wrapped D1 exports and interrupted staging before resuming. The focused webhook, branch and import-d1 skills carry compatibility, defaults and approval details. Historical help remains attributed to its captured release; no new binary capture is claimed.
 
 ## 🎯 What This Skill Provides
 
@@ -121,7 +123,7 @@ pscale branch create my-database feature-branch --from main
 | **pscale-audit-log** | List audit events and export authentication attempts | `pscale audit-log list/auth-attempts` |
 | **pscale-password** | Connection passwords and Postgres/Neki roles, including Vitess read-only-region credentials, Neki inherited-role pairings and router/shard targets, named Postgres replica targets, status/expiration, and metadata/IP restriction updates | `pscale password create/list/show/update`, `pscale role create/list/get/default/reset/delete/reassign` |
 | **pscale-pgbouncer** | Dedicated PostgreSQL PgBouncer lifecycle, resizing, and dedicated/local-primary restarts | `pscale pgbouncer list/show/create/resize/delete/restart`, `pscale pgbouncer restart status` |
-| **pscale-read-only-replica** | Dedicated PostgreSQL read-replica lifecycle, sizing, regions, parameters, and approved irreversible detach subject to API eligibility (visible in help from v0.359.0) | `pscale dedicated-read-replica list/show/create/update/delete/detach` |
+| **pscale-read-only-replica** | Dedicated PostgreSQL read-replica lifecycle, sizing, regions, parameters, approved irreversible detach (visible in help from v0.359.0), and detach-and-upgrade (v0.362.0+), subject to API eligibility | `pscale dedicated-read-replica list/show/create/update/delete/detach/upgrade` |
 | **pscale-webhook** | Database webhook lifecycle, supported event discovery (v0.361.0+), authorization headers, and test events | `pscale webhook event-types/list/show/create/update/test/delete` |
 | **pscale-org** | Switch organizations, update settings, manage SSO/directory sync/domains, and inspect or manage members/teams/custom roles | `pscale org list/switch/update/sso/member/team/custom-role` |
 | **pscale-service-token** | CI/CD authentication, approved token duplication/name/expiry/IP restriction changes, CIDR and last-used IP/network metadata, OIDC provider claim discovery, and approved trust policy | `pscale service-token create/show/duplicate/update`, `pscale oidc-trust providers list/show` |
