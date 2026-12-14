@@ -1,6 +1,6 @@
 ---
 name: pscale-database
-description: Manage PlanetScale databases and keyspaces, including lifecycle operations, external MySQL keyspaces, regions, settings, VTTablet/MySQL parameters and rollout changes, rollout concurrency, dedicated-disk autoscaling and shrink targets, PostgreSQL IP restrictions, Vitess migration throttling, aggressive cutover, dumps, and shell access. Use for database or Neki database creation, external-keyspace dry runs and creation, keyspace deletion or settings, keyspace parameter list/set/reset/change tracking, throttlers, max rollout, disk scaling strategy, max storage, shrink storage, region discovery, CIDR allowlists, deploy defaults, cutover policy, read-only regions, dumps, or shells. Triggers on pscale database, pscale keyspace, keyspace parameters, parameter changes, vttablet, mysqld, create-external, external keyspace, keyspace settings, max rollout, disk scaling, max storage, read-only region, IP restriction, CIDR, database throttler, aggressive cutover, database dump, pscale shell.
+description: Manage PlanetScale databases and keyspaces, including lifecycle operations, external MySQL keyspaces, regions, settings, VTTablet/MySQL parameters and rollout changes, rollout concurrency, dedicated-disk autoscaling and shrink targets, PostgreSQL IP restrictions, Vitess migration throttling, aggressive cutover, dumps, and shell access. Use for database or Neki database creation, external-keyspace dry runs and creation, keyspace resize, deletion or settings, keyspace parameter list/set/reset/change tracking, throttlers, max rollout, disk scaling strategy, max storage, shrink storage, region discovery, CIDR allowlists, deploy defaults, cutover policy, read-only regions, dumps, or shells. Triggers on pscale database, pscale keyspace, --rdonly-replicas, keyspace parameters, parameter changes, vttablet, mysqld, create-external, external keyspace, keyspace settings, max rollout, disk scaling, max storage, read-only region, IP restriction, CIDR, database throttler, aggressive cutover, database dump, pscale shell.
 ---
 
 # pscale database
@@ -240,6 +240,20 @@ This workflow is Vitess-only. `--read-only-region` cannot be combined with `--re
 
 Current dump behavior propagates cursor-close and worker errors as a non-zero exit instead of logging and continuing. Treat any failed dump as incomplete even if some files exist; do not restore or publish partial output, and rerun into a fresh directory after resolving the underlying error.
 
+### Resize Vitess primary-region read-only capacity
+
+`keyspace resize --rdonly-replicas <uint>` requires **CLI v0.363.0+** and requests read-only replicas per shard in the primary region for `@rdonly` traffic. Help limits it to production branches without read-only regions; the resize handler leaves eligibility enforcement to the API. Use internal Vitess keyspaces, not PostgreSQL dedicated replicas, Neki replicas, or remote-region counts. `--additional-replicas` controls a separate ordinary-replica count.
+
+True omission preserves the count; explicit `--rdonly-replicas 0` requests removal. Root environment/user-config presets can mark omitted flags changed, including inherited zero: review `PLANETSCALE_RDONLY_REPLICAS` / `rdonly-replicas` and all effective sizing flags without reading secrets. Neutralize unapproved defaults before submission. `--rdonly-replicas` rejects negative, fractional and invalid unsigned values; valid syntax is not service eligibility. `--additional-replicas` accepts a signed `int` and casts it to `uint` without a range check. Negative values wrap, so require an approved nonnegative count even when inherited.
+
+Follow the [resize contract and scoped examples](references/keyspace-resize.md): inspect the exact target, shard count and regions, inventory routing/read dependencies, and obtain explicit capacity/cost and any removal approval. Require `--format json` for all three steps:
+
+1. Submit `keyspace resize` and save the returned `id`. Acceptance is asynchronous; the human success message has no ID.
+2. Match `keyspace resize status` to that nonempty `id` before interpreting `state`. It returns the first record, not a lookup by ID. Stop on a missing or different ID. Human status has no ID column; `n/a` means unset, not zero. JSON retains null versus numeric zero.
+3. Use `keyspace show` to verify the approved count, no pending or active resize, and readiness. Human/CSV show defaults for pending (`false`) and extra replicas (`0`) and omit `ready`. Verify application health before declaring completion.
+
+Cancel only a verified queued request with separate approval. Successful `keyspace resize cancel` prints confirmation only in human mode. JSON/CSV leave stdout empty; check the exit status and repeat the JSON read-backs instead of retrying on silence.
+
 ### Manage Vitess read-only regions
 
 Use `pscale database regions list <database>` to discover regions currently available to a database, `pscale database read-only-regions list <database>` to discover configured read-only regions, and `pscale size cluster list` to discover valid cluster sizes. The database-scoped read-only-region command is Vitess-only; for PostgreSQL databases the CLI fetches the database to determine its engine and rejects it before calling the read-only-regions endpoint. Add/update require at least one sizing flag supported by the API. Removing a region can disrupt region-scoped readers, dumps, and passwords: inventory those dependencies, confirm the exact keyspace and region, obtain approval, run the removal, and verify the remaining list.
@@ -361,7 +375,7 @@ Required connection flags are `--host`, `--source-database`, `--username`, `--pa
 
 Certificate flags accept PEM text or a file path. When a path is intended, verify each CA, client-certificate, and client-key file with `test -r` or use a reviewed absolute path before invoking `pscale`: an unreadable or mistyped path is otherwise treated as literal certificate text.
 
-The dry run checks connectivity and returns schema lint findings without creating the keyspace, but lint findings do **not** make the CLI exit non-zero. Gate the workflow on structured JSON: require `can_connect: true`, an empty `error`, and an empty `lint_errors` array, then review `has_foreign_keys`, `server_version`, and `total_storage_bytes`. A normal create can still proceed over table-level lint errors even without `--skip-lint-errors`, so it is not a lint backstop. Do not use `--skip-lint-errors` unless the organization allows it, every lint error has been reviewed, and the user explicitly approves bypassing those exact findings. Omit `--cluster-size` only when allowing PlanetScale to select from source storage is intentional. Do not use internal-keyspace `--additional-replicas` for external keyspaces.
+The dry run checks connectivity and returns schema lint findings without creating the keyspace, but lint findings do **not** make the CLI exit non-zero. Gate the workflow on structured JSON: require `can_connect: true`, an empty `error`, and an empty `lint_errors` array, then review `has_foreign_keys`, `server_version`, and `total_storage_bytes`. A normal create can still proceed over table-level lint errors even without `--skip-lint-errors`, so it is not a lint backstop. Do not use `--skip-lint-errors` unless the organization allows it, every lint error has been reviewed, and the user explicitly approves bypassing those exact findings. Omit `--cluster-size` only when allowing PlanetScale to select from source storage is intentional. Do not use internal-keyspace `--additional-replicas` or `--rdonly-replicas` for external keyspaces.
 
 ### Vitess keyspace settings
 
@@ -488,6 +502,10 @@ Use JSON for automation and preserve the complete returned object; do not infer 
 After any failed `parameters set`, enumerate `changes list` again and look for drafts or pending changes from that attempt. Cleanup is best-effort and can leave drafts behind; confirm their exact IDs and namespaces, and cancel them only with explicit approval before retrying. Even after a successful submission, treat the objects printed by `set` as provisional: if its post-submit refresh fails, the CLI prints the pre-submit draft object. Verify every returned ID with `changes show`. If a change fails or cannot be canceled, stop and surface the returned state instead of submitting a replacement concurrently.
 
 ## Troubleshooting
+
+### Keyspace resize count or status is unexpected
+
+See the [resize troubleshooting contract](references/keyspace-resize.md#troubleshooting). Omitted shell flags can inherit config values; `n/a` is not removal. A missing status can mean no resize history. Re-read the exact target before retrying; never remove regions or cancel another request to bypass a refusal.
 
 ### Cannot create database
 

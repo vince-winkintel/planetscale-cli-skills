@@ -573,6 +573,8 @@ These commands are Vitess-only. `add` uses a slug from `pscale region list`; upd
 
 ## pscale keyspace
 
+The following parent/list/show inventories are retained historical captures, not an exhaustive current flag or output contract. See the [current resize and read-only-count contract](keyspace-resize.md) for `--rdonly-replicas`, status/cancel/show outputs and v0.363.0 compatibility.
+
 The keyspace parent help block below is exact output from the official, checksum-verified PlanetScale CLI v0.343.0 macOS arm64 release binary after normalizing only trailing whitespace. The archive SHA-256 is `98672666af6ca95e58a60f51fccebbb75294e428fc37d96ee372cac1b322acfe`. The list, show, and delete help blocks remain exact v0.324.0 captures and were re-verified line-for-line unchanged with that v0.343.0 binary.
 
 ```text

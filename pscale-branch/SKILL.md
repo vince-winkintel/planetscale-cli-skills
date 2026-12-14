@@ -471,7 +471,7 @@ The command group requires Query Insights to be enabled for the database. A not-
 
 ### Change a Postgres branch
 
-`pscale branch resize` queues one asynchronous change request that can combine cluster size, replica count, and configuration parameter changes. At least one of `--cluster-size`, `--replicas`, or repeatable `--parameters namespace.name=value` is required. This command rejects MySQL databases; use `pscale keyspace resize` for Vitess keyspaces.
+`pscale branch resize` queues one asynchronous change request that can combine cluster size, replica count, and configuration parameter changes. At least one of `--cluster-size`, `--replicas`, or repeatable `--parameters namespace.name=value` is required. This command rejects MySQL databases; use `pscale keyspace resize` for Vitess keyspaces. For primary-region read-only capacity, follow the Vitess resize contract in `pscale-database`: `--rdonly-replicas` (v0.363.0+) counts per shard; true omission preserves it and explicit zero requests approved removal.
 
 ```bash
 # Inspect the parameter catalog first. The bare `parameters` form is equivalent.
