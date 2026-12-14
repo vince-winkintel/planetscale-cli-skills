@@ -244,9 +244,15 @@ Current dump behavior propagates cursor-close and worker errors as a non-zero ex
 
 `keyspace resize --rdonly-replicas <uint>` requires **CLI v0.363.0+** and requests read-only replicas per shard in the primary region for `@rdonly` traffic. Help limits it to production branches without read-only regions; the resize handler leaves eligibility enforcement to the API. Use internal Vitess keyspaces, not PostgreSQL dedicated replicas, Neki replicas, or remote-region counts. `--additional-replicas` controls a separate ordinary-replica count.
 
-True omission preserves the count; explicit `--rdonly-replicas 0` requests removal. Root environment/user-config presets can mark omitted flags changed, including inherited zero: review `PLANETSCALE_RDONLY_REPLICAS` / `rdonly-replicas` and all effective sizing flags without reading secrets. Neutralize unapproved defaults before submission. Negative/fractional/invalid uint values fail parsing; valid syntax is not service eligibility.
+True omission preserves the count; explicit `--rdonly-replicas 0` requests removal. Root environment/user-config presets can mark omitted flags changed, including inherited zero: review `PLANETSCALE_RDONLY_REPLICAS` / `rdonly-replicas` and all effective sizing flags without reading secrets. Neutralize unapproved defaults before submission. `--rdonly-replicas` rejects negative, fractional and invalid unsigned values; valid syntax is not service eligibility. `--additional-replicas` accepts a signed `int` and casts it to `uint` without a range check. Negative values wrap, so require an approved nonnegative count even when inherited.
 
-Follow the [resize contract and scoped examples](references/keyspace-resize.md): inspect exact target, shard count and regions, inventory routing/read dependencies, obtain explicit capacity/cost and any removal approval, then submit and read back status plus keyspace show. Request success is asynchronous; human resize prints only a success sentence. Status `n/a` means unset, not zero; JSON retains null versus numeric zero. Cancel requires separate approval and prints plain text even with JSON selected. Verify actual count, readiness and application health before declaring completion.
+Follow the [resize contract and scoped examples](references/keyspace-resize.md): inspect the exact target, shard count and regions, inventory routing/read dependencies, and obtain explicit capacity/cost and any removal approval. Require `--format json` for all three steps:
+
+1. Submit `keyspace resize` and save the returned `id`. Acceptance is asynchronous; the human success message has no ID.
+2. Match `keyspace resize status` to that nonempty `id` before interpreting `state`. It returns the first record, not a lookup by ID. Stop on a missing or different ID. Human status has no ID column; `n/a` means unset, not zero. JSON retains null versus numeric zero.
+3. Use `keyspace show` to verify the approved count, no pending or active resize, and readiness. Human/CSV show defaults for pending (`false`) and extra replicas (`0`) and omit `ready`. Verify application health before declaring completion.
+
+Cancel only a verified queued request with separate approval. Successful `keyspace resize cancel` prints confirmation only in human mode. JSON/CSV leave stdout empty; check the exit status and repeat the JSON read-backs instead of retrying on silence.
 
 ### Manage Vitess read-only regions
 
