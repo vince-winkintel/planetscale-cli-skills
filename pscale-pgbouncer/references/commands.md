@@ -1,5 +1,7 @@
 # pscale pgbouncer command reference
 
+Historical help below remains attributed to its captured release and is not a current command inventory. See [zone-replicas](zone-replicas.md) for the source-backed v0.364.0 additions; no new binary capture is claimed.
+
 > Unless individually attributed otherwise, historical help fences below are exact output from the official, checksum-verified PlanetScale CLI v0.324.0 macOS arm64 release binary after normalizing only trailing whitespace.
 
 See [restart/status](restart.md) for the current restart contract, local-primary exception, authorization and availability/readback limits. Restart and restart status are intentionally documented there as a source-backed contract, not embedded help captures here. The release audit's complete help-capture count includes external verification evidence, not only shipped fences. Unchanged historical fences below are immutable captures, not current command inventories.

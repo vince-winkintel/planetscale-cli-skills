@@ -1,9 +1,13 @@
 ---
 name: pscale-org
-description: Use when listing, showing, switching or updating PlanetScale organizations; managing SSO, directory sync, domains, billing email, spend alerts or IdP-managed roles; inspecting or managing members, teams and custom roles; removing members; adding/removing team members; binding custom role slugs to members; or troubleshooting organization access. Triggers on pscale org, organization, switch org, list orgs, org update, SSO, SSO domain, domain verify, directory sync, spend alert, billing email, org member, member role, remove member, org team, team member, custom-role, custom-roles, custom role permissions, org role permissions, idp-sso-managed-roles.
+description: Use when listing, showing, switching or updating PlanetScale organizations; reading SSO role/team history and cancelling approval requests; managing SSO, directory sync, domains, billing email, spend alerts or IdP-managed roles; inspecting or managing members, teams and custom roles; removing members; adding/removing team members; binding custom role slugs to members; or troubleshooting organization access. Triggers on pscale org, organization, switch org, list orgs, org update, SSO, SSO domain, domain verify, directory sync, spend alert, billing email, org member, member role, remove member, org team, team member, custom-role, custom-roles, custom role permissions, org role permissions, idp-sso-managed-roles.
 ---
 
 # pscale org
+
+CLI v0.364.0 adds scoped approval-request list/cancel. Read [approval requests](references/approval-requests.md) before cancelling a pending action; cancellation is a separately approved write, not approval of the underlying action.
+
+CLI v0.364.0 adds sensitive SSO role/team history reads with endpoint-specific permissions. Read the [source-backed contract](references/sso-changes.md) for flags, formats, compatibility and approval boundaries. Historical help retains its original release; examples are not executed.
 
 List, show, and switch organizations.
 
@@ -228,4 +232,4 @@ pscale org switch <correct-org>
 
 ## References
 
-See `references/commands.md` for captured organization, member, update, and team help. See [references/custom-roles.md](references/custom-roles.md) for the source-backed custom-role and member-binding contract, and `references/sso-commands.md` for the complete organization SSO command family.
+See `references/commands.md` for captured organization, member, update, and team help. See [references/custom-roles.md](references/custom-roles.md) for the source-backed custom-role and member-binding contract, and `references/sso-commands.md` for historical organization SSO help; use `references/sso-changes.md` for current history reads.

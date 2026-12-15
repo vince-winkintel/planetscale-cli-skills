@@ -1,5 +1,7 @@
 # pscale audit-log
 
+Historical help below remains attributed to its captured release and is not a current command inventory. See [auth-attempts-list](auth-attempts-list.md) for the source-backed v0.364.0 additions; no new binary capture is claimed.
+
 ```text
 Usage:
   pscale audit-log [command]

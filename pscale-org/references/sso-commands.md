@@ -1,5 +1,7 @@
 # Organization SSO command reference
 
+The v0.328.0 help below is historical. See [SSO changes](sso-changes.md) for v0.364.0 history reads and their distinct API permissions.
+
 All help fences below are exact output from the official, checksum-verified PlanetScale CLI v0.328.0 macOS arm64 release binary after normalizing only trailing whitespace.
 
 ## pscale org sso

@@ -1,5 +1,7 @@
 # `pscale insights` command reference
 
+Historical help below remains attributed to its captured release and is not a current command inventory. See [branch-tuning](branch-tuning.md) for the source-backed v0.364.0 additions; no new binary capture is claimed.
+
 Unless a section says otherwise, help fences below are exact output from the official, checksum-verified PlanetScale CLI v0.324.0 macOS arm64 release binary after normalizing only trailing whitespace.
 
 ## Human-output Insights Agent suggestions

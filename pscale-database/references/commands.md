@@ -1,5 +1,13 @@
 The `pscale keyspace update-settings` help fence is a complete historical capture from the official, checksum-verified PlanetScale CLI v0.344.0 macOS arm64 binary with `NO_COLOR=1`, normalizing only trailing whitespace. Archive SHA-256: `1b59b271590d9b49dd52aafbb0e5c0cd788b44c00a5627d6487cd0d18815cf53`. Other sections retain their stated earlier provenance.
 
+## Keyspace deletion requests
+
+From CLI v0.364.0, an approved `keyspace delete <database> <branch> <keyspace> --org <org>` can return a non-null deletion request instead of completed deletion. The command then emits an action-requested error and exits **1**, saying another database administrator must also request deletion. JSON reports `status: action_required` through the error path, not a normal success resource. Do not retry, disable protection, switch credentials or claim absence based on that exit. Read the exact keyspace and [pending requests](approval-requests.md); another administrator's action requires independent authorization. A nil request follows the existing deletion-success path; still verify state and dependencies. The existing delete command predates this release. [handler](https://github.com/planetscale/cli/blob/454ff7f231bc18c71ff3918911a8c053ded059e2/internal/cmd/keyspace/delete.go), [DELETE response](https://github.com/planetscale/cli/blob/454ff7f231bc18c71ff3918911a8c053ded059e2/internal/planetscale/keyspaces.go), [exit code](https://github.com/planetscale/cli/blob/454ff7f231bc18c71ff3918911a8c053ded059e2/internal/cmdutil/errors.go), [JSON errors](https://github.com/planetscale/cli/blob/454ff7f231bc18c71ff3918911a8c053ded059e2/internal/cmdutil/json_error.go).
+
+See [approval requests](approval-requests.md) for v0.364.0 scoped list/cancel; retained parent help is historical.
+
+Historical help below remains attributed to its captured release and is not a current command inventory. See [events](events.md) for the source-backed v0.364.0 additions; no new binary capture is claimed.
+
 > Help fences in this file have mixed provenance. Each section states the release binary used for its exact capture or verification. v0.333.0 captures use the official macOS arm64 release archive SHA-256 `6544cc6fa5d82dc78744579cc3a54204c1cfde352bf13ceae340bd7df5799771`, after normalizing only trailing whitespace.
 
 ## Current database creation and deletion policy
