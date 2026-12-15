@@ -5,6 +5,8 @@ description: Manage PlanetScale branch creation, rename, protection, deletion, p
 
 # pscale branch
 
+CLI v0.364.0 branch-infrastructure JSON includes dedicated PgBouncer `replicas_per_zone`, preserving omitted versus empty arrays. Route per-zone create/resize work to the `pscale-pgbouncer` skill; these are separately approved capacity writes. [infrastructure model](https://github.com/planetscale/cli/blob/454ff7f231bc18c71ff3918911a8c053ded059e2/internal/planetscale/branch_infrastructure.go).
+
 Create, delete, diff, and manage database branches.
 
 ## Destructive-operation safety

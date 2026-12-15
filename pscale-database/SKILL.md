@@ -5,6 +5,12 @@ description: Manage PlanetScale databases and keyspaces, including lifecycle ope
 
 # pscale database
 
+For keyspace deletion on CLI v0.364.0+, exit 1 can mean a deletion request was created and awaits another database administrator. Inspect the exact keyspace and pending requests; do not retry or report deletion as complete. See [deletion-result contract](references/commands.md#keyspace-deletion-requests).
+
+CLI v0.364.0 adds scoped approval-request list/cancel. Read [approval requests](references/approval-requests.md) before cancelling a pending action; cancellation is a separately approved write, not approval of the underlying action.
+
+CLI v0.364.0 adds stored database-event reads with sensitive JSON payloads. Read the [source-backed contract](references/events.md) for flags, formats, compatibility and approval boundaries. Historical help retains its original release; examples are not executed.
+
 Create, read, update, delete, and manage databases.
 
 ## Destructive-operation safety
@@ -18,6 +24,8 @@ These gates apply to every destructive example here, including deletion, demotio
 5. Perform read-back verification of the exact target and dependent service health. Inspect pending/asynchronous outcomes before claiming completion. Authentication/network errors are not proof of absence; an ambiguous result requires investigation, not an automatic retry.
 
 ## Common Commands
+
+Database event history and scoped approval requests are covered in `references/events.md` and `references/approval-requests.md` (v0.364.0+); older command examples below retain their compatibility.
 
 ```bash
 # List all databases
@@ -50,6 +58,7 @@ pscale database read-only-regions list <database> --org <org> --format json
 pscale database delete <database> --org <org>
 
 # Delete a Vitess keyspace (destructive; inspect and approve first)
+# v0.364.0+: exit 1 may mean pending second-admin approval; inspect before retrying
 pscale keyspace delete <database> <branch> <keyspace> --org <org>
 
 # Inspect a Vitess keyspace's throttler, durability, and VReplication settings

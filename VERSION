@@ -1,6 +1,12 @@
-1.0.51
+1.0.52
 
 Release/version change metadata for this skill set lives here, not in individual skill files.
+
+- PlanetScale CLI v0.364.0 — unreleased candidate (package 1.0.52)
+  - Evaluated all ten release bullets and 53 changed source leaves against v0.363.0 at immutable commit `454ff7f231bc18c71ff3918911a8c053ded059e2`; supplied full export verifies 947 blobs. Final source retains scoped approval-request list/cancel despite intermediate changelog wording.
+  - Added source-backed approval requests, auth-attempt stream/output versus private export writes, stored events, SSO role/team history and permissions, branch tuning run/suggestion/schedule boundaries, pending keyspace deletion outcomes, and PgBouncer zone replacement/clear/infrastructure contracts.
+  - Reconciled authored summaries, tables, examples and selective references; retained historical captured-help bytes, attribution, previous compatibility minima and existing security corrections. No binary capture or live execution claimed.
+  - Markdown/VERSION-only uncommitted candidate. No staging, commits, external writes, installation, credentials, production calls, upstream execution or runtime/test/security changes. Existing denied-export, publication and install blockers remain separate; parent owns final gates, fresh review and delivery.
 
 - PlanetScale CLI v0.363.0 — unreleased candidate (package 1.0.51)
   - Reviewed all six release bullets and eight changed paths at immutable commit `b30c55664beaf389c26ecd9712f14603a9ff1a20` against `9f872a7aa263a23e2490647ad5cd91d41938baa2`; supplied verification covers 927 official source blobs.

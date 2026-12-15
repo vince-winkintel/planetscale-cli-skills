@@ -1,9 +1,11 @@
 ---
 name: pscale-pgbouncer
-description: Manage dedicated PostgreSQL PgBouncers with PlanetScale CLI. Use when listing or inspecting dedicated poolers, creating primary or replica poolers, changing PgBouncer size, replicas, traffic target, or parameters, monitoring/canceling asynchronous resize requests, restarting a dedicated pooler or the primary local PgBouncer, tracking restart status, or deleting a dedicated PgBouncer. Triggers on pscale pgbouncer, dedicated PgBouncer, Postgres pooler, bouncer resize, replica pooler, PGB SKU.
+description: Manage dedicated PostgreSQL PgBouncers with PlanetScale CLI. Use when listing or inspecting dedicated poolers, creating primary or replica poolers, changing PgBouncer size, per-cell/per-zone replicas, traffic target, or parameters, monitoring/canceling asynchronous resize requests, restarting a dedicated pooler or the primary local PgBouncer, tracking restart status, or deleting a dedicated PgBouncer. Triggers on pscale pgbouncer, dedicated PgBouncer, Postgres pooler, bouncer resize, replica pooler, PGB SKU.
 ---
 
 # pscale pgbouncer
+
+CLI v0.364.0 adds per-zone replica overrides: resize replaces the full list, omission preserves it, and explicit clearing removes overrides. Read the [source-backed contract](references/zone-replicas.md) for flags, formats, compatibility and approval boundaries. Historical help retains its original release; examples are not executed.
 
 Manage dedicated PgBouncers for PlanetScale PostgreSQL branches. Dedicated poolers are separate from the local PgBouncer on port 6432 and the `pgbouncer.*` parameters managed by `pscale branch resize`. Restart/status additionally accept `primary` for the primary local PgBouncer.
 
@@ -24,7 +26,7 @@ pscale pgbouncer list <database> <branch> --org <org> --format json
 pscale pgbouncer show <database> <branch> <name> --org <org> --format json
 ```
 
-This command group rejects Vitess databases. Use JSON output to preserve the exact name, target, SKU, replica count, parameters, and lifecycle metadata.
+This command group rejects Vitess databases. Use JSON output to preserve the exact name, target, SKU, per-cell/per-zone replica counts, parameters, and lifecycle metadata.
 
 ## Create a dedicated PgBouncer
 
@@ -46,7 +48,7 @@ Creation changes capacity and cost. Inspect the branch and existing poolers, pro
 
 ## Resize or reconfigure
 
-`resize` can combine size, replicas per cell, traffic target, and repeatable `namespace.name=value` parameters in one asynchronous request.
+`resize` can combine size, replicas per cell, v0.364.0+ per-zone overrides, traffic target, and repeatable `namespace.name=value` parameters in one asynchronous request.
 
 ```bash
 pscale pgbouncer resize <database> <branch> <name> \
